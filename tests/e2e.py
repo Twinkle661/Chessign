@@ -54,6 +54,7 @@ class Device:
         self.page = self.ctx.new_page()
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.page.on("response", lambda r: r.status in (400, 500) and self.errors.append(f"{r.status} {r.url}"))
         self.page.add_init_script(f"localStorage.setItem('chessign.device', JSON.stringify('{name}'))")
         self.page.goto(URL)
         self.page.wait_for_selector("body:not([hidden])")
@@ -90,6 +91,7 @@ def run(p):
     a.move("e2", "e4")
     a.status("Synced")
     rec = records()["current"]
+    check("autosave is on from the start", rec["autosave"] and wait(lambda: records()["1"]["game"]["moves"] == rec["game"]["moves"], 5))
     check("move and reply are uploaded together", rec["rev"] == 1 and len(rec["game"]["moves"]) == 2 and rec["device"] == "A")
 
     # drag
@@ -106,7 +108,7 @@ def run(p):
     a.click("#copy")
     check("copy reports success", wait(lambda: a.text("#toast") == "Copied", 5))
     text = a.page.evaluate("navigator.clipboard.readText()")
-    check("summary has FEN and engine lines", "FEN:" in text and "Engine line 3:" in text and "level 5" in text)
+    check("copied text is facts only", text.startswith("Moves: 1. e4") and "FEN:" in text and "Engine line 3:" in text and "level 5" in text)
 
     # undo, history, continue from here
     a.click("#undo"); a.my_move()
@@ -146,9 +148,6 @@ def run(p):
     check("the other device follows without a question", wait(lambda: c.has("f3")) and c.page.locator("dialog[open]").count() == 0)
 
     # conflict, server side kept, with autosave on both
-    a.click("#saves"); a.page.click("dialog .switch"); wait(lambda: records()["current"]["autosave"] and records()["1"]["game"])
-    c.page.evaluate("dispatchEvent(new Event('online'))"); wait(lambda: c.local("current")["autosave"])
-    check("autosave setting travels with the game", c.local("current")["autosave"] and records()["1"]["game"] is not None)
     a.ctx.set_offline(True)
     a.move("a2", "a3"); c.move("h2", "h3"); wait(lambda: records()["1"]["game"]["moves"][-2:-1] == ["h2h3"]); c.status("Synced")
     check("autosave writes the slot", records()["1"]["game"]["moves"] == records()["current"]["game"]["moves"])
@@ -178,12 +177,33 @@ def run(p):
     c.click("#status"); c.status("Synced")
     check("after signing in again, waiting moves upload", "b2b3" in records()["current"]["game"]["moves"])
 
-    # saves
+    # switching sides
     a.page.evaluate("dispatchEvent(new Event('online'))"); a.status("Synced")
-    a.click("#saves"); a.page.click("dialog .switch")
-    wait(lambda: not a.local("current")["autosave"])
+    wait(lambda: a.local("current")["game"]["moves"] == records()["current"]["game"]["moves"]); a.my_move()
+    n = len(a.local("current")["game"]["moves"])
+    a.click("#flip"); a.my_move()
+    g = a.local("current")["game"]
+    check("switching sides lets the engine move at once", g["side"] == "b" and len(g["moves"]) == n + 1 and a.text("#player-side") == "Black")
+
+    # a new game goes to a free slot; the old one stays
+    old = g["id"]
     a.new_game("None"); a.until("#turn", "White to move")
-    check("new game leaves the slot alone", len(a.local("1")["game"]["moves"]) > 4 and a.local("current")["boundSlot"] == "")
+    check("new game takes a free slot", a.local("1")["game"]["id"] == old and a.local("current")["boundSlot"] == "2")
+
+    # profile
+    a.click("#settings")
+    a.page.fill("dialog .profile input[type=text]", "Zoë"); a.page.press("dialog .profile input[type=text]", "Tab")
+    check("the avatar is the first letter", wait(lambda: a.text("#player-avatar") == "Z" and a.text("#player-name") == "Zoë", 5))
+    a.page.set_input_files("dialog .profile input[type=file]", "web/static/icons/512.png")
+    check("a picture can be set", wait(lambda: a.page.locator("#player-avatar img").count() == 1, 5))
+    a.page.screenshot(path="/tmp/settings.png")
+    c.page.evaluate("dispatchEvent(new Event('online'))")
+    check("name and picture reach the other device", wait(lambda: c.text("#player-name") == "Zoë" and c.page.locator("#player-avatar img").count() == 1, 10))
+
+    # manual saving
+    a.page.click("dialog section .switch")
+    check("autosave can be turned off in place", wait(lambda: not a.local("current")["autosave"], 5) and a.page.locator("dialog[open]").count() == 1)
+    a.button("Done")
 
     # promotion and mate on the study board
     line = ["a2a4", "b7b5", "a4b5", "a7a6", "b5a6", "c8b7", "a6b7", "h7h6"]
@@ -198,12 +218,20 @@ def run(p):
     a.click("#undo")
     check("undo works after mate", wait(lambda: a.local("current")["game"]["result"] == "*", 5))
 
-    # slots: manual save, load
-    a.click("#saves"); a.page.locator("dialog .slot").nth(1).locator("button", has_text="Save").click()
-    wait(lambda: a.local("2") and a.local("2")["game"])
-    a.click("#saves"); a.page.locator("dialog .slot").nth(0).locator("button", has_text="Load").click()
-    check("loading a slot", wait(lambda: a.local("current")["game"]["id"] == a.local("1")["game"]["id"], 5))
+    # Save and Load
+    a.click("#save")
+    slot = wait(lambda: a.text("#toast").startswith("Saved to slot"), 5) and a.text("#toast")[-1]
+    check("Save writes straight away", a.local(slot)["game"]["id"] == a.local("current")["game"]["id"] and a.page.locator("dialog[open]").count() == 0)
+    a.click("#settings"); a.page.locator("dialog .slot").nth(0).locator("button", has_text="Load").click()
+    check("loading a slot", wait(lambda: a.local("current")["game"]["id"] == old, 5))
     a.my_move()
+    a.new_game("None"); a.until("#turn", "White to move"); a.tap("e2", "e4"); a.click("#save")
+    time.sleep(1)
+    a.new_game("None"); a.until("#turn", "White to move"); a.tap("d2", "d4"); a.click("#save"); time.sleep(.5)
+    if a.page.locator("dialog[open]").count() == 0:  # one slot was still free
+        a.new_game("None"); a.until("#turn", "White to move"); a.tap("c2", "c4"); a.click("#save"); time.sleep(.5)
+    check("with all slots full, Save asks", "Which slot to overwrite?" in a.text("dialog"))
+    a.button("Cancel")
 
     # play Black: the engine opens
     a.new_game("Stockfish", "Black"); a.my_move()
@@ -215,7 +243,7 @@ def run(p):
     check("data survives a restart", len(records()["current"]["game"]["moves"]) == 1)
 
     # shared engine
-    a.click("#settings"); a.page.click("dialog .switch"); a.button("Done")
+    a.click("#settings"); a.page.locator("dialog .switch", has_text="Low memory").click(); a.button("Done")
     a.my_move(); a.move("g8", "f6")
     check("one shared engine still plays", len(a.local("current")["game"]["moves"]) == 3)
     check("...and still analyses", wait(lambda: any(e and e.get("depth", 0) >= 18 for e in a.local("current")["game"]["analysis"]), 60))

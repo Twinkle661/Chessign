@@ -1,10 +1,11 @@
 // Ties the game, the engines, storage and the page together.
 import { Board } from "./board.js";
-import { conflictDialog, copyDialog, describe, newGameDialog, promotionDialog, savesDialog, settingsDialog } from "./dialogs.js";
+import { conflictDialog, copyDialog, describe, newGameDialog, promotionDialog, settingsDialog, slotDialog } from "./dialogs.js";
 import { $, confirm, el, toast } from "./dom.js";
 import { Analyser, Engine, opponentLimit } from "./engine.js";
 import * as G from "./game.js";
 import { setting } from "./local.js";
+import * as profile from "./profile.js";
 import { Records, SLOTS } from "./records.js";
 import * as skins from "./skins.js";
 
@@ -162,7 +163,9 @@ function setLevel(step) {
   if (looking !== null) show(looking);
 }
 
-function flip() {
+// Against Stockfish the engine takes over the other colour; on a study board this only turns the board.
+function switchSides() {
+  cancelOpponent();
   game().side = game().side === "w" ? "b" : "w";
   const looking = view;
   commit();
@@ -174,19 +177,21 @@ const slotGame = (slot) => records.all[slot].game;
 const isOther = (slot) => slotGame(slot)?.moves.length && slotGame(slot).id !== game().id;
 const askOverwrite = (slot) => confirm(`Overwrite slot ${slot}?`, `It holds another game: ${describe(slotGame(slot))}.`, "Overwrite");
 
-async function openSaves() {
-  const pick = await savesDialog(records);
-  if (!pick) return;
-  if (pick.save) await saveTo(pick.save);
-  else if (pick.load) await loadFrom(pick.load);
-  else await setAutosave(pick.autosave);
+// The Save button: into this game's own slot, else a free one, else the player picks.
+async function save() {
+  const cur = records.current;
+  const own = cur.boundSlot && !isOther(cur.boundSlot) ? cur.boundSlot : "";
+  const slot = own || records.freeSlot || await slotDialog(records);
+  if (slot) await writeSlot(slot);
 }
 
 async function saveTo(slot) {
-  if (isOther(slot) && !await askOverwrite(slot)) return;
+  if (!isOther(slot) || await askOverwrite(slot)) await writeSlot(slot);
+}
+
+async function writeSlot(slot) {
   const cur = records.current;
-  // Binding is part of the current game's record. With autosave on, changed() also writes the slot.
-  cur.boundSlot = slot;
+  cur.boundSlot = slot; // part of the current game's record; with autosave on, changed() also writes the slot
   await records.changed("current");
   if (!cur.autosave) await records.copyToSlot(slot);
   toast("Saved to slot " + slot);
@@ -198,28 +203,32 @@ async function loadFrom(slot) {
   replaceGame(structuredClone(slotGame(slot)), slot);
 }
 
+const autosaveSlot = () => {
+  const { boundSlot } = records.current;
+  return boundSlot && !isOther(boundSlot) ? boundSlot : records.freeSlot;
+};
+
 async function setAutosave(on) {
   const cur = records.current;
   if (on) {
-    const slot = cur.boundSlot || SLOTS.find((s) => !slotGame(s));
-    if (!slot) return toast("All slots are in use. Save into one first, then turn autosave on.");
-    if (isOther(slot) && !await askOverwrite(slot)) return;
+    const slot = autosaveSlot() || await slotDialog(records);
+    if (!slot) return;
     cur.boundSlot = slot;
   }
   cur.autosave = on;
   await records.changed("current");
-  toast(on ? "Autosaving to slot " + cur.boundSlot : "Autosave is off");
 }
 
 // ---------- sync ----------
-const STATUS = { synced: "Synced", pending: "Waiting to upload", offline: "Offline", conflict: "Choose a version", login: "Sign in again", error: "Sync failed" };
+const STATUS = { starting: "Connecting", synced: "Synced", pending: "Waiting to upload", offline: "Offline", conflict: "Choose a version", login: "Sign in again", error: "Sync failed" };
 
 async function settleConflicts() {
-  for (const name of records.conflicts) {
+  // One answer can settle several records, and new conflicts can arrive meanwhile, so look again each time.
+  for (let name; (name = records.conflicts[0]);) {
     const seen = records.all[name].conflict.rev;
     const keepLocal = await conflictDialog(name, records.all[name]);
     if (keepLocal === undefined) return;
-    if (records.all[name].conflict?.rev !== seen) return settleConflicts(); // the server moved on meanwhile
+    if (records.all[name].conflict?.rev !== seen) continue; // the server moved on: show the new state
     if (name === "current") cancelOpponent();
     await records.resolve(name, keepLocal);
     refresh();
@@ -238,26 +247,39 @@ records.addEventListener("status", renderStatus);
 records.addEventListener("adopt", () => { cancelOpponent(); view = null; refresh(); });
 records.addEventListener("change", () => { cancelOpponent(); refresh(); });
 
+function syncAll() {
+  records.sync();
+  profile.sync();
+}
+
 function onStatusClick() {
   if (records.status === "conflict") openConflicts();
   else if (records.status === "login") location.href = "/reauth";
   else {
     if (records.status === "error") toast(records.error);
-    records.sync();
+    syncAll();
   }
 }
 
 async function openSettings() {
-  settingsDialog({
-    backup: await records.backup(),
-    onLowMemory: () => { crashes = 0; startEngines(); },
-    onRestore: async () => {
-      const b = await records.backup();
-      if (game().moves.length && !await confirm("Restore the backup?", "It replaces the current game.", "Restore")) return;
-      // Unbound, so that restoring never overwrites a slot.
-      replaceGame(b.game, "", false);
-    },
+  settingsDialog(records, await records.backup(), {
+    canBind: () => !!autosaveSlot(),
+    autosave: setAutosave,
+    save: saveTo,
+    load: loadFrom,
+    restore: restoreBackup,
+    lowMemory: () => { crashes = 0; startEngines(); },
   });
+}
+
+async function restoreBackup() {
+  const { game: old } = await records.backup();
+  const kept = SLOTS.some((s) => G.signature(slotGame(s)) === G.signature(game()));
+  if (game().moves.length && !kept && !await confirm("Restore the backup?", "It replaces the current game, which is not saved in any slot.", "Restore")) return;
+  // Into a free slot only, so that restoring never overwrites a save.
+  const slot = records.current.autosave ? records.freeSlot : "";
+  replaceGame(old, slot, !!slot);
+  if (!slot) toast("Restored. Autosave is off, so press Save to keep it in a slot.");
 }
 
 async function copy() {
@@ -284,9 +306,13 @@ function render() {
   board.draw({ chess, side: g.side, movable: movable(), last: last && [last.from, last.to], badge: rating && { square: last.to, rating } });
 
   $("opp-name").textContent = study ? "Study board" : "Stockfish";
+  $("opp-avatar").hidden = study;
   $("opp-side").textContent = study ? "You move both sides" : COLOR[g.side === "w" ? "b" : "w"];
   $("level").hidden = study;
-  $("flip").hidden = !study;
+  const swap = study ? "Flip board" : "Switch sides";
+  $("flip").title = swap;
+  $("flip").setAttribute("aria-label", swap);
+  $("flip").disabled = !study && G.isOver(g);
   $("level-value").textContent = "Lv " + g.opponent.level;
   $("level").firstElementChild.disabled = g.opponent.level <= 0;
   $("level").lastElementChild.disabled = g.opponent.level >= 20;
@@ -336,6 +362,11 @@ function renderDetails(g, ply, e, white) {
   if (now) box.scrollTop = now.offsetTop - box.offsetTop - box.clientHeight / 2;
 }
 
+function renderProfile() {
+  $("player-name").textContent = profile.name();
+  $("player-avatar").replaceChildren(profile.avatar(profile.name(), profile.get().avatar));
+}
+
 function renderStatus() {
   const b = $("status");
   b.textContent = STATUS[records.status];
@@ -346,8 +377,10 @@ function renderStatus() {
 async function main() {
   $("details").checked = !!setting("detailed");
   $("legend").append(...G.RATINGS.map((r) => el("li", {}, el("i", { class: "dot " + r.key }), r.label)));
-  await Promise.all([records.load(), skins.init(() => { if (records.all) render(); })]);
+  $("opp-avatar").append(profile.avatar("Stockfish"));
+  await Promise.all([records.load(), profile.init(renderProfile), skins.init(() => { if (records.all) render(); })]);
   render();
+  renderProfile();
   renderStatus();
   document.body.hidden = false;
 
@@ -357,9 +390,9 @@ async function main() {
   $("next").onclick = () => show(shownPly() + 1);
   $("undo").onclick = undo;
   $("copy").onclick = copy;
-  $("saves").onclick = openSaves;
+  $("save").onclick = () => save().catch(storageFailed);
   $("new").onclick = startNew;
-  $("flip").onclick = flip;
+  $("flip").onclick = switchSides;
   $("level").onclick = (e) => { const s = e.target.closest("[data-step]"); if (s) setLevel(+s.dataset.step); };
   $("details").onchange = () => { setting("detailed", $("details").checked); render(); };
   addEventListener("keydown", (e) => {
@@ -373,10 +406,10 @@ async function main() {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return analyser.pause();
     if (!(sharing() && thinking)) analyser.resume();
-    records.sync();
+    syncAll();
   });
-  addEventListener("online", () => records.sync());
-  records.sync();
+  addEventListener("online", () => syncAll());
+  syncAll();
 
   startEngines();
   analyser.focus(game(), shownPly());

@@ -1,4 +1,5 @@
-// Package store keeps the four game records in one JSON file, each with its own revision number.
+// Package store keeps the four game records in one JSON file, each with its own revision number,
+// and the player's profile in another.
 package store
 
 import (
@@ -46,10 +47,19 @@ type Record struct {
 	Content
 }
 
+// Profile is the player's name and picture. The latest edit wins; there is nothing to merge.
+type Profile struct {
+	Name      string    `json:"name"`
+	Avatar    string    `json:"avatar"` // small image as a data: URL, or ""
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
 type Store struct {
-	path string
-	mu   sync.Mutex
-	recs map[string]Record
+	path        string
+	profilePath string
+	mu          sync.Mutex
+	recs        map[string]Record
+	profile     Profile
 }
 
 // Open reads path, or starts empty when it does not exist. A damaged file is an error, never silently replaced.
@@ -57,22 +67,52 @@ func Open(path string) (*Store, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return nil, err
 	}
-	s := &Store{path: path, recs: map[string]Record{}}
-	data, err := os.ReadFile(path)
-	switch {
-	case errors.Is(err, os.ErrNotExist):
-	case err != nil:
+	s := &Store{path: path, profilePath: filepath.Join(filepath.Dir(path), "profile.json"), recs: map[string]Record{}}
+	if err := readFile(s.path, &s.recs); err != nil {
 		return nil, err
-	default:
-		if err := json.Unmarshal(data, &s.recs); err != nil {
-			return nil, fmt.Errorf("%s is damaged: %w", path, err)
-		}
+	}
+	if err := readFile(s.profilePath, &s.profile); err != nil {
+		return nil, err
 	}
 	// Written back at once so that an unwritable data folder fails at startup, not on the first move.
-	if err := s.write(s.recs); err != nil {
+	if err := writeFile(s.path, s.recs); err != nil {
 		return nil, err
 	}
 	return s, nil
+}
+
+func (s *Store) Profile() Profile {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.profile
+}
+
+// PutProfile stores p if it is newer than what is there, and returns what is stored now.
+func (s *Store) PutProfile(p Profile) (Profile, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if p.UpdatedAt.After(s.profile.UpdatedAt) {
+		if err := writeFile(s.profilePath, p); err != nil {
+			return Profile{}, err
+		}
+		s.profile = p
+	}
+	return s.profile, nil
+}
+
+// readFile leaves v alone when the file does not exist.
+func readFile(path string, v any) error {
+	data, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if err := json.Unmarshal(data, v); err != nil {
+		return fmt.Errorf("%s is damaged: %w", path, err)
+	}
+	return nil
 }
 
 func known(name string) bool {
@@ -118,20 +158,20 @@ func (s *Store) Put(name string, baseRev int, c Content) (rec Record, ok bool, e
 	}
 	rec = Record{Rev: cur.Rev + 1, SyncedAt: time.Now().UTC(), Content: c}
 	next[name] = rec
-	if err := s.write(next); err != nil {
+	if err := writeFile(s.path, next); err != nil {
 		return Record{}, false, err
 	}
 	s.recs = next
 	return rec, true, nil
 }
 
-// write replaces the file atomically: temp file, fsync, rename.
-func (s *Store) write(recs map[string]Record) error {
-	data, err := json.Marshal(recs)
+// writeFile replaces the file atomically: temp file, fsync, rename.
+func writeFile(path string, v any) error {
+	data, err := json.Marshal(v)
 	if err != nil {
 		return err
 	}
-	f, err := os.CreateTemp(filepath.Dir(s.path), ".state-*")
+	f, err := os.CreateTemp(filepath.Dir(path), ".state-*")
 	if err != nil {
 		return err
 	}
@@ -141,5 +181,5 @@ func (s *Store) write(recs map[string]Record) error {
 	if err != nil {
 		return err
 	}
-	return os.Rename(f.Name(), s.path)
+	return os.Rename(f.Name(), path)
 }

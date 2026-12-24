@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestRevisionsAndReload(t *testing.T) {
@@ -40,5 +41,21 @@ func TestDamagedFileIsKept(t *testing.T) {
 	}
 	if data, _ := os.ReadFile(path); string(data) != "{oops" {
 		t.Fatal("damaged file was changed")
+	}
+}
+
+func TestNewestProfileWins(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "state.json")
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	s.PutProfile(Profile{Name: "new", UpdatedAt: now})
+	if p, _ := s.PutProfile(Profile{Name: "old", UpdatedAt: now.Add(-time.Minute)}); p.Name != "new" {
+		t.Fatalf("profile = %+v", p)
+	}
+	if again, _ := Open(path); again.Profile().Name != "new" {
+		t.Fatal("profile was not saved")
 	}
 }

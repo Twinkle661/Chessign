@@ -90,3 +90,20 @@ func TestEveryOfflineFileIsServed(t *testing.T) {
 		}
 	}
 }
+
+func TestPutProfile(t *testing.T) {
+	h := newHandler(t)
+	for body, want := range map[string]int{
+		`{"name":"Ann","avatar":"data:image/png;base64,AAAA","updatedAt":"2026-01-01T00:00:00Z"}`: 200,
+		`{"name":"Ann","avatar":"https://example.com/a.png"}`:                                     400,
+		`{"name":"Ann","avatar":"data:image/svg+xml;base64,AAAA"}`:                                400,
+		`{"name":"` + strings.Repeat("n", maxName+1) + `"}`:                                       400,
+	} {
+		if w := do(h, "PUT", "/api/profile", "application/json", body); w.Code != want {
+			t.Errorf("%.60s: %d %s, want %d", body, w.Code, w.Body, want)
+		}
+	}
+	if got := do(h, "GET", "/api/profile", "", "").Body.String(); !strings.Contains(got, `"name":"Ann"`) {
+		t.Fatal(got)
+	}
+}

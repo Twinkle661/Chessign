@@ -25,7 +25,7 @@ Then open port 8080 through **HTTPS** (a tunnel or reverse proxy). Browsers allo
 | Variable | Default in the image | |
 | --- | --- | --- |
 | `PORT` | `8080` | |
-| `DATA_DIR` | `/data` | one file, `state.json` |
+| `DATA_DIR` | `/data` | games in `state.json`, name and picture in `profile.json` |
 | `SKINS_DIR` | `/skins` | your own skins |
 | `STOCKFISH_PATH` | `/usr/games/stockfish` | used by MCP only |
 
@@ -33,7 +33,7 @@ Then open port 8080 through **HTTPS** (a tunnel or reverse proxy). Browsers allo
 
 - On iPhone and iPad, use Share → Add to Home Screen, open it once online, and always play from that icon. Safari and the icon keep separate data.
 - iOS does not sync in the background. After playing offline, open the app once while connected.
-- *Autosave* controls the save slots only. The current game always syncs.
+- *Autosave* is on by default and controls the save slots only. The current game always syncs. Loading and choosing slots are in Settings.
 - If the app reloads by itself on a phone, turn on *Low memory mode* in Settings.
 - Finished games are not archived. Starting a new game replaces the current one.
 

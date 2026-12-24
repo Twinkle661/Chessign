@@ -74,16 +74,21 @@ button { cursor: pointer; touch-action: manipulation; }
 .head h1 { font-size: 18px; font-weight: 650; letter-spacing: -.01em; margin-right: auto; }
 .status { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--sub); font-size: 13px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--best); }
-.status[data-status=pending]::before { background: var(--inaccuracy); }
+.status:is([data-status=pending], [data-status=starting])::before { background: var(--inaccuracy); }
 .status[data-status=offline]::before { background: none; border: 2px solid var(--sub); }
 .status:is([data-status=conflict], [data-status=login], [data-status=error])::before { background: var(--blunder); }
 .status:is([data-status=conflict], [data-status=login], [data-status=error]) { color: var(--text); font-weight: 600; }
 
 .who { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
-.who-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .who-name b { font-weight: 600; }
 .who-name span, .turn { color: var(--sub); font-size: 14px; }
 .turn { text-align: right; }
+.avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 600; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile { display: flex; align-items: center; gap: 12px; }
+.profile .avatar { width: 56px; height: 56px; font-size: 22px; }
+.profile input { flex: 1; min-width: 0; }
 .stepper { display: flex; align-items: center; gap: 6px; }
 .stepper output { min-width: 46px; text-align: center; font: 500 13px var(--mono); }
 
@@ -157,8 +162,11 @@ dialog { width: min(480px, 100vw - 24px); max-height: calc(100dvh - 24px); overf
 dialog:has(.versions) { width: min(680px, 100vw - 24px); }
 dialog::backdrop { background: rgba(0, 0, 0, .45); }
 dialog[open] { display: grid; gap: 14px; }
+dialog h2:focus { outline: none; }
 dialog h2 { font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
 dialog h3 { font-size: 15px; font-weight: 600; }
+dialog section { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+dialog section .slot:first-of-type { border-top: 0; }
 .buttons { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .field { display: grid; gap: 6px; }
 .label { font-size: 13px; color: var(--sub); }

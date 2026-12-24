@@ -8,6 +8,7 @@ body { background: var(--bg); }
 .btn:not(:disabled):active { scale: .97; }
 .stepper .btn { width: 36px; min-height: 36px; position: relative; }
 .stepper .btn::before { content: ""; position: absolute; inset: -4px; }
+.avatar { background: var(--glass); color: var(--text); box-shadow: inset 0 0 0 1px var(--glass-edge); }
 .choice { background: var(--glass); border-color: var(--glass-edge); }
 .switch input::after { background: #fff; }
 dialog { background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--glass-edge); box-shadow: 0 24px 70px var(--glass-shadow); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }

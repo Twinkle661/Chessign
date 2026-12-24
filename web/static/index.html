@@ -17,6 +17,7 @@
 <svg hidden>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
 </svg>
 
@@ -28,13 +29,13 @@
   </header>
 
   <div class="who" id="opponent">
+    <span id="opp-avatar"></span>
     <div class="who-name"><b id="opp-name"></b> <span id="opp-side"></span></div>
     <div class="stepper" id="level" role="group" aria-label="Engine level">
       <button class="btn icon" type="button" data-step="-1" aria-label="Easier">−</button>
       <output id="level-value"></output>
       <button class="btn icon" type="button" data-step="1" aria-label="Harder">+</button>
     </div>
-    <button class="btn" id="flip" type="button">Flip board</button>
   </div>
 
   <div class="tray" id="tray">
@@ -43,7 +44,8 @@
   </div>
 
   <div class="who" id="player">
-    <div class="who-name"><b>You</b> <span id="player-side"></span></div>
+    <span id="player-avatar"></span>
+    <div class="who-name"><b id="player-name"></b> <span id="player-side"></span></div>
     <div class="turn" id="turn" aria-live="polite"></div>
   </div>
 
@@ -51,9 +53,10 @@
     <div class="actions">
       <button class="btn icon" id="prev" type="button" aria-label="Previous move"><svg><use href="#i-prev"/></svg></button>
       <button class="btn icon" id="next" type="button" aria-label="Next move"><svg><use href="#i-next"/></svg></button>
+      <button class="btn icon" id="flip" type="button"><svg><use href="#i-swap"/></svg></button>
       <button class="btn grow" id="undo" type="button">Undo</button>
       <button class="btn grow" id="copy" type="button">Copy</button>
-      <button class="btn grow" id="saves" type="button">Saves</button>
+      <button class="btn grow" id="save" type="button">Save</button>
       <button class="btn primary grow" id="new" type="button">New game</button>
     </div>
     <label class="switch"><span>Details</span><input type="checkbox" id="details" role="switch"></label>

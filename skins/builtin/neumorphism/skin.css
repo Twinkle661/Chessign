@@ -11,6 +11,7 @@
 .btn:not(:disabled):active, .btn[aria-pressed=true] { box-shadow: var(--in); }
 .btn:disabled { box-shadow: none; }
 .btn.icon { border-radius: 50%; }
+.avatar { background: var(--bg); color: var(--text); box-shadow: var(--out-sm); }
 .stepper .btn { width: 36px; min-height: 36px; position: relative; }
 .stepper .btn::before { content: ""; position: absolute; inset: -4px; }
 .card, .choice { box-shadow: var(--in); border: 0; }

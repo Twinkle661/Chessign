@@ -6,6 +6,7 @@
 //   conflict  the server's record, when both sides changed
 import { engineToMove, newGame, signature } from "./game.js";
 import { deviceName, read, write } from "./local.js";
+import { request } from "./server.js";
 
 export const SLOTS = ["1", "2", "3"];
 const NAMES = ["current", ...SLOTS];
@@ -16,13 +17,16 @@ const same = (a, b) => signature(a.game) === signature(b.game) && !!a.autosave =
 
 export class Records extends EventTarget {
   // Events: "adopt" (current game was replaced), "conflict", "status", "change" (another tab wrote).
-  status = "synced"; // synced | pending | offline | conflict | login | error
+  status = "starting"; // starting | synced | pending | offline | conflict | login | error
   error = "";
 
   async load() {
     await this.reload();
     // Starts clean, so a first visit takes the server's game instead of competing with it.
-    if (!this.current.game) { this.current.game = newGame(); await this.save("current"); }
+    if (!this.current.game) {
+      Object.assign(this.current, { game: newGame(), autosave: true, boundSlot: SLOTS[0] });
+      await this.save("current");
+    }
     this.channel = new BroadcastChannel("chessign");
     this.channel.onmessage = async () => { await this.reload(); this.emit("change"); };
   }
@@ -32,6 +36,8 @@ export class Records extends EventTarget {
   }
 
   get current() { return this.all.current; }
+  // A slot nothing would be lost in: unused, or a game without moves.
+  get freeSlot() { return SLOTS.find((s) => !this.all[s].game?.moves.length) || ""; }
   get conflicts() { return NAMES.filter((n) => this.all[n].conflict); }
   emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
   async save(name) { await write(name, clone(this.all[name])); this.channel?.postMessage(name); }
@@ -160,23 +166,4 @@ export class Records extends EventTarget {
     this.error = error;
     this.emit("status");
   }
-}
-
-async function request(method, url, body) {
-  const fail = (kind, msg) => Object.assign(new Error(msg), { kind });
-  let res;
-  try {
-    // "manual": a login page at the proxy shows up as a redirect instead of a confusing network error.
-    res = await fetch(url, {
-      method, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(20000),
-      headers: body ? { "Content-Type": "application/json" } : {},
-      body: body && JSON.stringify(body),
-    });
-  } catch { throw fail("offline", "The server cannot be reached"); }
-  if (res.type === "opaqueredirect" || res.status === 401 || res.status === 403) throw fail("login", "The login has expired");
-  if (res.status >= 502 && res.status <= 504 || res.status >= 520) throw fail("offline", "The server is not running");
-  let data;
-  try { data = await res.json(); } catch { throw fail("error", "Unexpected answer from the server"); }
-  if (!res.ok && res.status !== 409) throw fail("error", data.error || "Server error " + res.status);
-  return { status: res.status, body: data };
 }

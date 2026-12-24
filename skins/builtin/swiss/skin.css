@@ -9,7 +9,7 @@
 .actions .btn { flex: 1 1 auto; margin: 0 0 -1px -1px; border-left: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .actions { overflow: hidden; }
 .btn { font-weight: 600; }
-.stepper .btn, .head .btn, #flip, dialog .btn { border: 1px solid var(--rule); }
+.stepper .btn, .head .btn, dialog .btn { border: 1px solid var(--rule); }
 .stepper .btn { width: 36px; min-height: 36px; position: relative; }
 .stepper .btn::before { content: ""; position: absolute; inset: -4px; }
 @media (hover: hover) { .btn:not(:disabled, .primary):hover { background: var(--text); color: var(--bg); } }
@@ -17,7 +17,7 @@
 .actions .btn:disabled { opacity: 1; color: color-mix(in srgb, var(--text) 35%, transparent); }
 .card { padding: 12px 0 0; border-top: 1px solid var(--rule); }
 .eval b { font: 750 34px/1 var(--font); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.mv, .choice span, .dot, .swatch, .badge { border-radius: 0; }
+.avatar, .mv, .choice span, .dot, .swatch, .badge { border-radius: 0; }
 .choice { padding: 0; gap: 0; border-color: var(--rule); }
 .choice label + label { border-left: 1px solid var(--rule); }
 .switch input, .switch input::after { border-radius: 0; }

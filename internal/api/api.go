@@ -10,15 +10,23 @@ import (
 	"log/slog"
 	"mime"
 	"net/http"
+	"regexp"
 	"sort"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/Twinkle661/Chessign/internal/game"
 	"github.com/Twinkle661/Chessign/internal/skins"
 	"github.com/Twinkle661/Chessign/internal/store"
 )
 
-const maxBody = 1 << 20
+const (
+	maxBody   = 1 << 20
+	maxAvatar = 200 << 10
+	maxName   = 40
+)
+
+var avatarURL = regexp.MustCompile(`^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$`)
 
 // Scripts come only from this server. 'wasm-unsafe-eval' lets Stockfish's WebAssembly run.
 const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
@@ -43,6 +51,8 @@ func New(st *store.Store, sk *skins.Set, web, builtin fs.FS, mcp http.Handler) (
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/records", s.records)
 	mux.HandleFunc("PUT /api/records/{name}", s.putRecord)
+	mux.HandleFunc("GET /api/profile", func(w http.ResponseWriter, r *http.Request) { reply(w, http.StatusOK, s.store.Profile()) })
+	mux.HandleFunc("PUT /api/profile", s.putProfile)
 	mux.HandleFunc("GET /api/skins", func(w http.ResponseWriter, r *http.Request) { reply(w, http.StatusOK, s.skins.List) })
 	mux.Handle("GET /skins/", http.StripPrefix("/skins", sk))
 	mux.Handle("/mcp", mcp)
@@ -80,18 +90,48 @@ func (s *server) records(w http.ResponseWriter, r *http.Request) {
 	reply(w, http.StatusOK, s.store.All())
 }
 
-func (s *server) putRecord(w http.ResponseWriter, r *http.Request) {
+// decode reads a JSON body into v, or answers with an error and returns false.
+func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 	// Requiring JSON forces a CORS preflight, which is never granted, so other websites cannot write here.
 	if ct, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); ct != "application/json" {
 		fail(w, http.StatusUnsupportedMediaType, "send application/json")
+		return false
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(v); err != nil {
+		fail(w, http.StatusBadRequest, "bad JSON: "+err.Error())
+		return false
+	}
+	return true
+}
+
+func (s *server) putProfile(w http.ResponseWriter, r *http.Request) {
+	var p store.Profile
+	if !decode(w, r, &p) {
 		return
 	}
+	if utf8.RuneCountInString(p.Name) > maxName {
+		fail(w, http.StatusBadRequest, "the name is too long")
+		return
+	}
+	if p.Avatar != "" && (len(p.Avatar) > maxAvatar || !avatarURL.MatchString(p.Avatar)) {
+		fail(w, http.StatusBadRequest, "the picture must be a small PNG, JPEG or WebP")
+		return
+	}
+	p, err := s.store.PutProfile(p)
+	if err != nil {
+		slog.Error("cannot save", "record", "profile", "err", err)
+		fail(w, http.StatusInternalServerError, "cannot save")
+		return
+	}
+	reply(w, http.StatusOK, p)
+}
+
+func (s *server) putRecord(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		BaseRev *int `json:"baseRev"`
 		store.Content
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(&body); err != nil {
-		fail(w, http.StatusBadRequest, "bad JSON: "+err.Error())
+	if !decode(w, r, &body) {
 		return
 	}
 	name := r.PathValue("name")

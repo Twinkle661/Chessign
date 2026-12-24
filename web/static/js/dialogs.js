@@ -1,8 +1,9 @@
 // What the dialogs look like. They return the user's choice; app.js acts on it.
 import { miniBoard } from "./board.js";
 import { button, buttons, dialog, el, when } from "./dom.js";
-import { isOver, parseUci, replay, sanLine } from "./game.js";
+import { isOver, parseUci, replay, sanLine, signature } from "./game.js";
 import { deviceName, setting } from "./local.js";
+import * as profile from "./profile.js";
 import { SLOTS } from "./records.js";
 import * as skins from "./skins.js";
 
@@ -25,7 +26,7 @@ const field = (label, control) => el("div", { class: "field" }, el("span", { cla
 
 export function newGameDialog(records) {
   const { game, autosave, boundSlot } = records.current;
-  const pick = { side: game.side, type: game.opponent.type, level: game.opponent.level, slot: autosave ? boundSlot : "" };
+  const pick = { side: game.side, type: game.opponent.type, level: game.opponent.level, slot: autosave ? records.freeSlot || boundSlot : "" };
   return dialog("New game", (close) => {
     const level = el("input", { type: "range", min: 0, max: 20, value: pick.level, "aria-label": "Level", oninput: () => { pick.level = +level.value; update(); } });
     const levelField = field("", level), warning = el("p", { class: "warning" }), start = button("Start", () => close(pick), "primary");
@@ -33,8 +34,9 @@ export function newGameDialog(records) {
       levelField.hidden = pick.type === "none";
       levelField.firstChild.textContent = "Level " + pick.level;
       const lost = [];
-      if (game.moves.length && !isOver(game)) lost.push("The current game is not finished.");
       const there = pick.slot ? records.all[pick.slot].game : null;
+      const kept = SLOTS.some((s) => s !== pick.slot && signature(records.all[s].game) === signature(game));
+      if (game.moves.length && !isOver(game) && !kept && there?.id !== game.id) lost.push("The current game is not finished and not saved.");
       if (there?.moves.length) lost.push(`Slot ${pick.slot} will be overwritten (${describe(there)}).`);
       warning.textContent = lost.join(" ");
       warning.hidden = !lost.length;
@@ -52,20 +54,14 @@ export function newGameDialog(records) {
   });
 }
 
-export function savesDialog(records) {
-  const { autosave, boundSlot } = records.current;
-  return dialog("Saves", (close) => [
-    el("label", { class: "switch" }, el("span", {}, "Autosave"),
-      el("input", { type: "checkbox", role: "switch", checked: autosave, onchange: (e) => close({ autosave: e.target.checked }) })),
-    el("p", { class: "note" }, autosave ? `Every move is also saved to slot ${boundSlot}.` : "Slots change only when you press Save. The current game always syncs."),
-    ...SLOTS.map((slot) => {
-      const r = records.all[slot], load = button("Load", () => close({ load: slot }));
-      load.disabled = !r.game;
-      return el("div", { class: "slot" + (slot === boundSlot ? " bound" : "") },
-        el("div", {}, el("b", {}, "Slot " + slot), el("span", {}, describe(r.game)), el("small", {}, [when(r.game && r.updatedAt), r.game && r.device].filter(Boolean).join(", "))),
-        load, button("Save", () => close({ save: slot })));
-    }),
-    buttons(button("Close", () => close())),
+const slotInfo = (title, r) => el("div", {}, el("b", {}, title), el("span", {}, describe(r?.game)),
+  el("small", {}, [when(r?.game && r.updatedAt), r?.game && r.device].filter(Boolean).join(", ")));
+
+// Asked only when every slot already holds a game.
+export function slotDialog(records) {
+  return dialog("Which slot to overwrite?", (close) => [
+    ...SLOTS.map((slot) => el("div", { class: "slot" }, slotInfo("Slot " + slot, records.all[slot]), button("Overwrite", () => close(slot)))),
+    buttons(button("Cancel", () => close())),
   ]);
 }
 
@@ -114,7 +110,9 @@ export function conflictDialog(name, local) {
   });
 }
 
-export function settingsDialog({ backup, onRestore, onLowMemory }) {
+// `on` holds what the buttons do: autosave(value), save(slot), load(slot), restore(), lowMemory().
+// Actions that may ask a question close this dialog first, since only one can be open.
+export function settingsDialog(records, backup, on) {
   return dialog("Settings", (close) => {
     const looks = el("div", { class: "looks" });
     const drawLooks = () => {
@@ -131,14 +129,50 @@ export function settingsDialog({ backup, onRestore, onLowMemory }) {
           }))));
     };
     drawLooks();
+
+    const saves = el("section");
+    const drawSaves = () => {
+      const { autosave, boundSlot } = records.current;
+      saves.replaceChildren(el("h3", {}, "Saves"),
+        el("label", { class: "switch" }, el("span", {}, "Autosave"), el("input", { type: "checkbox", role: "switch", checked: autosave,
+          onchange: async (e) => {
+            if (e.target.checked && !on.canBind()) { close(); return on.autosave(true); }
+            await on.autosave(e.target.checked);
+            drawSaves();
+          } })),
+        el("p", { class: "note" }, autosave ? `Every move is saved to slot ${boundSlot}.` : "Slots change only when you press Save. The current game always syncs."),
+        ...SLOTS.map((slot) => {
+          const r = records.all[slot], load = button("Load", () => { close(); on.load(slot); });
+          load.disabled = !r.game;
+          return el("div", { class: "slot" + (slot === boundSlot ? " bound" : "") }, slotInfo("Slot " + slot, r), load, button("Save here", () => { close(); on.save(slot); }));
+        }),
+        backup?.game ? el("div", { class: "slot" }, slotInfo("Backup", backup), button("Restore", () => { close(); on.restore(); })) : "");
+    };
+    drawSaves();
+
+    const who = el("div", { class: "profile" });
+    const drawProfile = () => {
+      const { name, avatar } = profile.get();
+      const file = el("input", { type: "file", accept: "image/*", hidden: true, onchange: async () => {
+        if (!file.files[0]) return;
+        try { await profile.update({ avatar: await profile.shrink(file.files[0]) }); drawProfile(); }
+        catch { who.append(el("p", { class: "note" }, "This picture could not be read.")); }
+      } });
+      who.replaceChildren(profile.avatar(profile.name(), avatar),
+        el("input", { type: "text", maxLength: 40, value: name, placeholder: profile.DEFAULT_NAME, "aria-label": "Your name",
+          onchange: async (e) => { await profile.update({ name: e.target.value.trim() }); drawProfile(); } }),
+        file, button(avatar ? "Remove" : "Picture", () => (avatar ? profile.update({ avatar: "" }).then(drawProfile) : file.click())));
+    };
+    drawProfile();
     return [
-      looks,
+      who,
+      saves,
+      el("section", {}, el("h3", {}, "Appearance"), looks),
+      el("section", {}, el("h3", {}, "This device"),
       field("Device name", el("input", { type: "text", maxLength: 40, value: deviceName(), "aria-label": "Device name", onchange: (e) => setting("device", e.target.value.trim()) })),
       el("label", { class: "switch" }, el("span", {}, "Low memory mode"),
-        el("input", { type: "checkbox", role: "switch", checked: !!setting("lowMemory"), onchange: (e) => { setting("lowMemory", e.target.checked); onLowMemory(); } })),
-      el("p", { class: "note" }, "Uses one engine instead of two. Turn it on if the app reloads by itself on a phone."),
-      backup?.game && el("div", { class: "slot" }, el("div", {}, el("b", {}, "Backup"), el("span", {}, describe(backup.game)), el("small", {}, [backup.device, when(backup.updatedAt)].filter(Boolean).join(", "))),
-        button("Restore", () => { close(); onRestore(); })),
+        el("input", { type: "checkbox", role: "switch", checked: !!setting("lowMemory"), onchange: (e) => { setting("lowMemory", e.target.checked); on.lowMemory(); } })),
+      el("p", { class: "note" }, "Uses one engine instead of two. Turn it on if the app reloads by itself on a phone.")),
       el("p", { class: "note" }, "Expected score assumes sound play by both sides. It is not your chance to beat a low-level engine."),
       buttons(button("Done", () => close(), "primary")),
     ];

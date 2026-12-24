@@ -31,10 +31,12 @@ export function dialog(title, build) {
     const d = $("dialog");
     let value;
     const close = (v) => { value = v; d.close(); };
-    d.replaceChildren(el("h2", {}, title), ...[build(close)].flat().filter(Boolean));
+    const heading = el("h2", { tabIndex: -1 }, title);
+    d.replaceChildren(heading, ...[build(close)].flat().filter(Boolean));
     d.onclose = () => resolve(value);
     d.onclick = (e) => { if (e.target === d) d.close(); };
     d.showModal();
+    heading.focus(); // not the first text field, which would open the keyboard on phones
     d.scrollTop = 0;
   });
   const result = line.then(show);

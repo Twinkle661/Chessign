@@ -136,10 +136,10 @@ function pieceList(c) {
   }).join(" | ");
 }
 
-// The text behind "Copy": everything an assistant needs to discuss the position at `ply`.
+// The text behind "Copy": plain facts about the position at `ply`, with no instructions to whoever reads it.
 export function summary(g, ply = g.moves.length) {
   const moves = g.moves.slice(0, ply), c = replay(moves), e = g.analysis[ply], names = sans(g.moves);
-  const L = ["[Chessign] Please review this chess position."];
+  const L = [];
   L.push("Moves: " + (sanLine([], moves) || "(starting position)"));
   if (ply < g.moves.length) L.push("Looking back; the game went on: " + sanLine(moves, g.moves.slice(ply)));
   L.push(`Position, ${SIDE[c.turn()]} to move: ${pieceList(c)}`);
