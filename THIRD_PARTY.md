@@ -9,6 +9,7 @@ Chessign's own code is under the [MIT license](LICENSE). It ships with these par
 | chess.js 1.4.0 (`web/static/vendor/`) | [BSD-2-Clause](web/static/vendor/chess.js.LICENSE) | https://github.com/jhlywa/chess.js |
 | Piece icons, Font Awesome Free 6 (`web/static/js/pieces.json`) | CC BY 4.0 | https://fontawesome.com/license/free |
 | Inter (`web/static/fonts/`) | [OFL-1.1](web/static/fonts/inter.LICENSE) | https://github.com/rsms/inter |
+| Hanken Grotesk (`skins/builtin/swiss/`) | [OFL-1.1](skins/builtin/swiss/font.LICENSE) | https://github.com/marcologous/hanken-grotesk |
 | JetBrains Mono (`web/static/fonts/`) | [OFL-1.1](web/static/fonts/jetbrains-mono.LICENSE) | https://github.com/JetBrains/JetBrainsMono |
 
 Both Stockfish builds run as separate programs: a Web Worker in the browser, a child process on the server.

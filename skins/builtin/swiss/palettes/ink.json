@@ -7,21 +7,21 @@
     "sub": "#A2A2A0",
     "accent": "#FF4A36",
     "onAccent": "#0E0E0E",
-    "boardLight": "#8C8C89",
-    "boardDark": "#4A4A48",
-    "hlLight": "#D98B7F",
-    "hlDark": "#8F4238",
+    "boardLight": "#A3A3A0",
+    "boardDark": "#5E5E5B",
+    "hlLight": "#E59A8E",
+    "hlDark": "#B4503F",
     "coordLight": "#1E1E1E",
-    "coordDark": "#DADAD8",
+    "coordDark": "#EDEDEB",
     "pieceWhite": "#FFFFFF",
     "pieceBlack": "#0E0E0E",
     "rule": "#F4F4F2",
-    "hairline": "#343432",
     "pieceOutline": "#0E0E0E",
     "best": "#5B9E4D",
     "good": "#8FB36F",
     "inaccuracy": "#D9AE3A",
     "mistake": "#E2833A",
-    "blunder": "#D24C48"
+    "blunder": "#D24C48",
+    "pieceEdge": "#F4F4F2"
   }
 }

@@ -41,14 +41,17 @@ async function apply() {
   if (!skin) return;
   const wanted = skin.palettes.find((p) => p.name === setting("palette"));
   const palette = wanted || skin.palettes.find((p) => p.name === (dark.matches ? skin.default.dark : skin.default.light));
-  await stylesheet(`/skins/${skin.name}/skin.css`);
+  const [shapes] = await Promise.all([
+    skin.pieces === "shapes" ? fetch(`/skins/${skin.name}/pieces.json`).then((r) => r.json()).catch(() => null) : null,
+    stylesheet(`/skins/${skin.name}/skin.css`),
+  ]);
   const root = document.documentElement;
   root.removeAttribute("style");
   for (const [k, v] of Object.entries(palette.colors)) root.style.setProperty("--" + kebab(k), v);
   root.style.colorScheme = palette.scheme;
   root.dataset.skin = skin.name;
   document.querySelector("meta[name=theme-color]").content = palette.colors.bg;
-  active = { skin, palette, auto: !wanted };
+  active = { skin, palette, auto: !wanted, shapes };
   onApply();
 }
 
@@ -64,7 +67,7 @@ function stylesheet(href) {
 }
 
 export function piece(type, color) {
-  if (active?.skin.pieces) {
+  if (active?.skin.pieces === "images") {
     const img = document.createElement("img");
     img.src = `/skins/${active.skin.name}/pieces/${color}${type.toUpperCase()}.svg`;
     img.alt = "";
@@ -73,11 +76,16 @@ export function piece(type, color) {
     return img;
   }
   const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg"), path = document.createElementNS(NS, "path");
-  svg.setAttribute("viewBox", glyphs[type].vb);
+  const svg = document.createElementNS(NS, "svg"), shape = (active?.shapes || glyphs)[type];
+  svg.setAttribute("viewBox", shape.vb);
   svg.setAttribute("class", `piece ${color === "w" ? "white" : "black"}`);
   svg.setAttribute("aria-hidden", "true");
-  path.setAttribute("d", glyphs[type].d);
-  svg.append(path);
+  for (const [d, cls] of [[shape.d, "body"], [shape.line, "line"]]) {
+    if (!d) continue;
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("class", cls);
+    svg.append(path);
+  }
   return svg;
 }

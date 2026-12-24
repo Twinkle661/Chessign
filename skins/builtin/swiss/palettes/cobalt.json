@@ -16,12 +16,12 @@
     "pieceWhite": "#FFFFFF",
     "pieceBlack": "#10131A",
     "rule": "#10131A",
-    "hairline": "#D8D5CB",
     "pieceOutline": "#10131A",
     "best": "#5B9E4D",
     "good": "#8FB36F",
     "inaccuracy": "#D9AE3A",
     "mistake": "#E2833A",
-    "blunder": "#D24C48"
+    "blunder": "#D24C48",
+    "pieceEdge": "#ECEAE3"
   }
 }

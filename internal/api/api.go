@@ -224,7 +224,7 @@ func serviceWorker(web, builtin fs.FS) ([]byte, error) {
 		}
 		for p, sum := range sums {
 			switch {
-			case p == "sw.js", strings.HasSuffix(p, "LICENSE"), strings.HasSuffix(p, ".txt"), prefix == "/skins/" && strings.HasSuffix(p, ".json"):
+			case p == "sw.js", strings.HasSuffix(p, "LICENSE"), strings.HasSuffix(p, ".txt"), prefix == "/skins/" && strings.HasSuffix(p, ".json") && !strings.HasSuffix(p, "/pieces.json"):
 				continue
 			case p == "index.html":
 				p = ""

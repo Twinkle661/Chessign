@@ -11,7 +11,8 @@ my-skin/
   palettes/
     day.json
     dusk.json
-  pieces/        optional: wK.svg wQ.svg wR.svg wB.svg wN.svg wP.svg bK.svg ... bP.svg
+  pieces.json    optional: shapes that take their colours from the palette
+  pieces/        optional, instead of pieces.json: wK.svg wQ.svg wR.svg wB.svg wN.svg wP.svg bK.svg ... bP.svg
 ```
 
 Folder and palette names use `a-z`, `0-9` and `-`. A skin that is broken, or has the name of a built-in one, is skipped; the log says why.
@@ -44,6 +45,8 @@ Every palette needs: `bg`, `text`, `sub`, `accent`, `onAccent`, `boardLight`, `b
 
 In CSS each colour is a variable in kebab case: `boardLight` becomes `var(--board-light)`.
 
-`skin.css` loads after `web/static/css/base.css`. The variables at the top of that file (`--radius`, `--gap`, `--tray-pad` and so on) cover most changes. Please leave the grid, the order of elements and the 44px tap targets alone, so one layout works on every screen. The page allows no outside resources: keep fonts and images in the skin's folder.
+`pieces.json` has an entry for each of `k`, `q`, `r`, `b`, `n` and `p`: `vb` is the SVG view box, `d` the outline, and `line` an optional extra stroke, such as an eye. Fill comes from `pieceWhite` and `pieceBlack`; style the parts with `.piece .body` and `.piece .line`. See `skins/builtin/swiss/pieces.json`. SVG files in `pieces/` keep their own colours in every palette.
+
+`skin.css` loads after `web/static/css/base.css`. The variables at the top of that file (`--radius`, `--gap`, `--tray-pad` and so on) cover most changes. Best leave the page grid alone, so one layout works on every screen. The built-in Swiss skin does change it, to line its rules up with the board; a skin that does so has to be checked at every size: desktop, tablet both ways, phone both ways. Never change the order of elements, and keep tap targets near 44px on touch screens. The page allows no outside resources: keep fonts and images in the skin's folder.
 
 The skin in use is kept for offline play after it has been opened once online.

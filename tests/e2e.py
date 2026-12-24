@@ -2,7 +2,7 @@
 
     go build -o /tmp/chessign . && python3 tests/e2e.py /tmp/chessign
 
-Needs Playwright for Python. CHROME can name a browser binary; STOCKFISH_PATH is passed on to the server.
+Needs Playwright for Python. SKIN picks a skin by name. CHROME can name a browser binary; STOCKFISH_PATH is passed on to the server.
 """
 import json, os, subprocess, sys, tempfile, time, urllib.request
 from playwright.sync_api import sync_playwright
@@ -56,6 +56,8 @@ class Device:
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
         self.page.on("response", lambda r: r.status in (400, 500) and self.errors.append(f"{r.status} {r.url}"))
         self.page.add_init_script(f"localStorage.setItem('chessign.device', JSON.stringify('{name}'))")
+        if os.environ.get("SKIN"):
+            self.page.add_init_script(f"localStorage.getItem('chessign.skin') || localStorage.setItem('chessign.skin', JSON.stringify('{os.environ['SKIN']}'))")
         self.page.goto(URL)
         self.page.wait_for_selector("body:not([hidden])")
 
@@ -193,7 +195,7 @@ def run(p):
     # profile
     a.click("#settings")
     a.page.fill("dialog .profile input[type=text]", "Zoë"); a.page.press("dialog .profile input[type=text]", "Tab")
-    check("the avatar is the first letter", wait(lambda: a.text("#player-avatar") == "Z" and a.text("#player-name") == "Zoë", 5))
+    check("the avatar is the first letter", wait(lambda: a.page.text_content("#player-avatar") == "Z" and a.text("#player-name") == "Zoë", 5))
     a.page.set_input_files("dialog .profile input[type=file]", "web/static/icons/512.png")
     check("a picture can be set", wait(lambda: a.page.locator("#player-avatar img").count() == 1, 5))
     a.page.screenshot(path="/tmp/settings.png")

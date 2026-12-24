@@ -3,8 +3,8 @@
   "order": 2,
   "required": [
     "rule",
-    "hairline",
-    "pieceOutline"
+    "pieceOutline",
+    "pieceEdge"
   ],
   "default": {
     "light": "paper",

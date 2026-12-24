@@ -40,7 +40,7 @@ type Skin struct {
 	Order    int       `json:"order"`
 	Required []string  `json:"required,omitempty"`
 	Default  Defaults  `json:"default"`
-	Pieces   bool      `json:"pieces"` // has its own piece SVGs
+	Pieces   string    `json:"pieces"` // "" for the default set, "shapes" for pieces.json, "images" for pieces/*.svg
 	Palettes []Palette `json:"palettes"`
 
 	files fs.FS
@@ -123,7 +123,7 @@ func load(src fs.FS, name string) (*Skin, error) {
 	if _, err := fs.Stat(dir, "skin.css"); err != nil {
 		return nil, err
 	}
-	if sk.Pieces, err = hasPieces(dir); err != nil {
+	if sk.Pieces, err = ownPieces(dir); err != nil {
 		return nil, err
 	}
 
@@ -168,20 +168,32 @@ func load(src fs.FS, name string) (*Skin, error) {
 	return sk, nil
 }
 
-// hasPieces: a skin brings all twelve pieces (wK.svg ... bP.svg) or none.
-func hasPieces(dir fs.FS) (bool, error) {
+// ownPieces finds a skin's own set. Shapes take their colours from the palette; images keep their own.
+func ownPieces(dir fs.FS) (string, error) {
+	if _, err := fs.Stat(dir, "pieces.json"); err == nil {
+		var set map[string]struct{ VB, D string }
+		if err := readJSON(dir, "pieces.json", &set); err != nil {
+			return "", err
+		}
+		for _, t := range "kqrbnp" {
+			if p := set[string(t)]; p.VB == "" || p.D == "" {
+				return "", fmt.Errorf("pieces.json: piece %q needs vb and d", string(t))
+			}
+		}
+		return "shapes", nil
+	}
 	if _, err := fs.Stat(dir, "pieces"); err != nil {
-		return false, nil
+		return "", nil
 	}
 	for _, c := range "wb" {
 		for _, t := range "KQRBNP" {
 			f := fmt.Sprintf("pieces/%c%c.svg", c, t)
 			if _, err := fs.Stat(dir, f); err != nil {
-				return false, fmt.Errorf("%s is missing", f)
+				return "", fmt.Errorf("%s is missing", f)
 			}
 		}
 	}
-	return true, nil
+	return "images", nil
 }
 
 func readJSON(dir fs.FS, name string, v any) error {
