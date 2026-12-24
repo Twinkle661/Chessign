@@ -1,0 +1,127 @@
+/* Flat planes on a quiet ground. Board, title and buttons keep their places; the shapes serve them.
+   The field is hung on the board, so the shapes stay put at every size: --k is one
+   unit of the drawing.
+   Shapes that belong to the title and to New game hang on those instead. */
+:root {
+  --radius: 0px; --radius-btn: 0px; --radius-board: 0px; --tray-pad: 0px; --bar-width: 10px; --gap: 12px;
+  --mono: var(--font);
+}
+.app { --k: calc(var(--board) / 358); position: relative; isolation: isolate; overflow: clip; min-height: 100dvh; align-content: start; }
+.btn { background: none; font-weight: 700; }
+.avatar, .badge, .dot, .mv, .swatch, .choice span, .switch input, .switch input::after, .bar { border-radius: 0; }
+
+/* ---------- shapes ---------- */
+.tray { position: relative; }
+.tray::before, .head h1::before, .head h1::after, #new::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.tray::before {
+  z-index: -2; /* below the title's shapes too */
+  left: calc(-416 * var(--k)); top: calc(-528 * var(--k)); width: calc(1200 * var(--k)); height: calc(1400 * var(--k));
+  background: url(field-phone.svg) 0 0 / 100% 100% no-repeat;
+}
+:root[data-scheme=dark] .tray::before { background-image: url(field-phone-dark.svg); }
+.head h1 { position: relative; }
+.head h1::after { left: calc(100% + .24em); top: .7em; width: .44em; height: .435em; background: var(--accent); clip-path: polygon(0 27%, 68% 0, 100% 60%, 41% 100%); }
+.head h1::before { left: calc(100% + .71em); top: .14em; width: .76em; height: .425em; background: var(--text); clip-path: polygon(0 81%, 92% 0, 100% 19%, 8% 100%); }
+#new::after { right: -25px; top: calc(50% - 31px); width: 76px; height: 50px; background: var(--yellow); clip-path: polygon(0 75%, 90% 0, 100% 27%, 10% 100%); }
+
+/* ---------- parts ---------- */
+.head h1 { font-size: 40px; font-weight: 600; letter-spacing: -.055em; }
+.who-name b { font-weight: 700; }
+.avatar { rotate: -28deg; background: var(--text); color: var(--bg); }
+#player .avatar { background: var(--piece-white); color: var(--piece-black); box-shadow: inset 0 0 0 1.5px var(--piece-black); }
+.avatar:has(img) { rotate: none; }
+.stepper { margin-block: -4px; }
+.stepper .btn { width: 40px; }
+/* The row under the board shares its middle with the shapes: long names and results wrap at either side. */
+#player .who-name { flex: 0 1 auto; max-width: 104px; display: flex; flex-wrap: wrap; column-gap: .25em; line-height: 1.15; }
+#player .who-name b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+#player .turn { max-width: 84px; margin-left: auto; line-height: 1.15; text-wrap: balance; }
+
+.piece { width: 66%; height: 66%; }
+.piece.white .body { stroke: var(--piece-black); stroke-width: 5; paint-order: stroke; }
+.piece .line { fill: none; stroke: var(--piece-black); stroke-width: 7; }
+.piece.black .line { stroke: var(--piece-white); }
+:root[data-scheme=dark] .bar { box-shadow: 0 0 0 1px var(--sub); }
+
+.actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+.actions .btn { width: auto; padding: 0; justify-content: flex-start; font-size: 15px; }
+.actions .btn:disabled { opacity: .3; }
+#new { position: relative; grid-column: 1 / -1; min-height: 58px; margin-top: 8px; padding: 0 18px; background: linear-gradient(90deg, var(--text) 45%, transparent); color: var(--bg); font-size: 20px; font-weight: 600; letter-spacing: -.04em; }
+.switch input { background: color-mix(in srgb, var(--text) 38%, var(--bg)); }
+.switch input:checked { background: var(--text); }
+.switch input:checked::after { background: var(--bg); }
+
+.card { padding: 0; }
+.eval b { flex: 1 0 100%; margin-left: -3px; padding-bottom: 4px; font: 300 72px/.9 var(--font); letter-spacing: -.07em; }
+#lines, .moves { font-variant-numeric: tabular-nums; }
+.mv { padding: 0 5px; }
+.mv.now { background: var(--text); color: var(--bg); }
+
+/* ---------- dialogs ---------- */
+:root[data-scheme=dark] dialog { border: 1.5px solid var(--text); }
+dialog h2 { font-size: 32px; font-weight: 600; letter-spacing: -.05em; line-height: 1; }
+dialog h2::after { content: ""; display: inline-block; width: .3em; height: .3em; margin-left: .3em; rotate: -28deg; background: var(--accent); }
+dialog .btn { box-shadow: inset 0 0 0 1.5px var(--text); }
+dialog .btn.primary { background: var(--text); color: var(--bg); }
+dialog .btn:focus-visible { outline-offset: 3px; }
+.choice { gap: 0; padding: 0; border: 1.5px solid var(--text); }
+.choice input:checked + span { background: var(--text); color: var(--bg); }
+.toast .btn { background: var(--bg); }
+
+/* ---------- the large field: upright tablets and two columns ---------- */
+@media (min-width: 600px) and (min-height: 521px) {
+  .app { --k: calc(var(--board) / 634); }
+  .tray::before { left: calc(-966 * var(--k)); top: calc(-778 * var(--k)); width: calc(3000 * var(--k)); height: calc(2200 * var(--k)); background-image: url(field.svg); }
+  :root[data-scheme=dark] .tray::before { background-image: url(field-dark.svg); }
+  .head h1::after { left: calc(100% - .07em); top: .98em; width: .337em; height: .355em; clip-path: polygon(0 35%, 67% 0, 100% 68%, 32% 100%); }
+  .head h1::before { left: calc(100% + .49em); top: .70em; width: .461em; height: .274em; clip-path: polygon(0 86%, 95% 0, 100% 15%, 8% 100%); }
+  #new::after { right: -42px; top: calc(50% - 35px); width: 108px; height: 71px; clip-path: polygon(0 74%, 92% 0, 100% 25%, 8% 100%); }
+  #player .who-name { max-width: 48%; }
+  #player .turn { max-width: 30%; }
+}
+@media (min-width: 600px) and (min-height: 521px) and (max-aspect-ratio: 11/10) {
+  .app { --board: min(100vw - 170px, 100dvh - 330px); }
+  .head { min-height: calc(92 * var(--k)); align-items: flex-start; }
+  .head h1 { margin-left: -.055em; font-size: calc(92 * var(--k)); line-height: .9; }
+  .side { margin-top: calc(56 * var(--k)); }
+  .stepper .btn { width: 44px; }
+}
+
+/* Two columns: the whole picture scales as one. */
+@media (min-width: 640px) and (min-aspect-ratio: 11/10) and (min-height: 521px) {
+  .app {
+    --k: min((100dvh - env(safe-area-inset-top)) / 900, 100vw / 1308); --board: calc(634 * var(--k)); --text-size: clamp(14px, 15 * var(--k), 20px); --small-size: clamp(12.5px, 13 * var(--k), 18px); --tap: max(36px, 44 * var(--k));
+    gap: calc(12 * var(--k)) calc(56 * var(--k)); align-content: start;
+    grid-template: "head head" calc(92 * var(--k)) "opp side" calc(36 * var(--k)) "board side" auto "you side" calc(36 * var(--k)) / var(--board) calc(418 * var(--k));
+    padding-top: calc(26 * var(--k) + env(safe-area-inset-top)); padding-bottom: 0; font-size: var(--text-size);
+  }
+  .head { min-height: 0; align-items: flex-start; }
+  .head h1 { margin-left: -.055em; font-size: calc(92 * var(--k)); line-height: .9; }
+  .who { min-height: 0; }
+  .stepper { margin-block: 0; }
+  .stepper .btn { min-height: 0; height: max(36px, 36 * var(--k)); }
+  .actions .btn, .side > .switch { min-height: var(--tap); }
+  .actions .btn { font-size: var(--text-size); }
+  .side > .switch, .who-name span, .turn, .moves { font-size: calc(var(--text-size) - 1px); }
+  .status, .stepper output, .eval, #lines { font-size: var(--small-size); }
+  .legend { gap: 4px calc(12 * var(--k)); font-size: calc(var(--small-size) - 1px); }
+  /* The panel ends above the plank that lies on the lower right; the move list scrolls. */
+  .side { gap: calc(12 * var(--k)); height: auto; min-height: 0; max-height: calc(622 * var(--k)); }
+  .side > * { flex: none; }
+  .actions #new { min-height: calc(58 * var(--k)); margin-top: calc(8 * var(--k)); font-size: calc(20 * var(--k)); }
+  .eval b { font-size: calc(92 * var(--k)); }
+  #lines { gap: calc(4 * var(--k)); min-height: calc(66 * var(--k)); }
+  #history { flex: 0 1 auto; min-height: 0; }
+  .moves { min-height: 0; }
+}
+
+/* Phones on their side: board on the left, the rest scrolls beside it. */
+@media (min-width: 640px) and (min-aspect-ratio: 11/10) and (max-height: 520px) {
+  .head { gap: 0; }
+  .head h1 { font-size: 26px; }
+  .stepper { gap: 0; margin-block: 0; }
+  .stepper .btn { width: 36px; }
+  #player .who-name, #player .turn { max-width: 50%; }
+  #new::after { right: 0; }
+  .eval b { font-size: 56px; }
+}

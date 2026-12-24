@@ -79,6 +79,7 @@ dialog .btn.primary { border-color: var(--accent); }
 dialog b { font-weight: 510; }
 .choice { gap: 0; padding: 0; }
 .choice label + label { border-left: var(--hair); }
+@media (max-width: 520px) { .looks .choice label:nth-child(odd) { border-left: 0; } .looks .choice label:nth-child(n + 3) { border-top: var(--hair); } }
 .choice input:checked + span { background: var(--text); color: var(--bg); font-weight: 510; }
 .swatch { border-color: var(--rule); }
 .promotion { gap: 0; }

@@ -1,0 +1,11 @@
+{
+  "label": "Suprematism",
+  "order": 3,
+  "required": [
+    "yellow"
+  ],
+  "default": {
+    "light": "canvas",
+    "dark": "night"
+  }
+}

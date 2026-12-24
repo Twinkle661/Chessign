@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -400 1200 1400">
+  <!-- Drawn for a page 390 wide whose board has its top left corner at 16,128 and is 358 wide. -->
+  <circle cx="195" cy="435" r="372" fill="#E8E9EA"/>
+  <circle cx="214" cy="280" r="230" fill="#D9DFE4"/>
+  <path d="M172 440L231.2 551.3" stroke="#161614" stroke-width="1.5"/>
+  <path d="M155.4 488L272.4 424L287.8 456.7L171.6 519.1Z" fill="#161614"/>
+  <path d="M216.4 530.3L280.7 496.5L285.4 503.4L221.3 537.8Z" fill="#D3261B"/>
+</svg>

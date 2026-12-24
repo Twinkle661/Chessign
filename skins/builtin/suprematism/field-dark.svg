@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-800 -600 3000 2200">
+  <!-- Drawn for a 1440 x 900 page whose board has its top left corner at 166,178 and is 634 wide. -->
+  <!-- ground: two discs in golden ratio, the small one just past the large one's edge, and a warm plane that begins at the thin line -->
+  <circle cx="720" cy="450" r="610" fill="#1D1E1F"/>
+  <circle cx="971" cy="404" r="377" fill="#262B31"/>
+  <path d="M-217.6 -600L951.7 1600H2200V-600Z" fill="#C79A86" fill-opacity=".05"/>
+  <path d="M96 -10L584.3 908.3" stroke="#EDE9DE" stroke-width="2.2"/>
+  <!-- held by the board's edges -->
+  <path d="M80.7 385.1L191 318.6L238.5 398.2L128 464.9Z" fill="#E3AC1B"/>
+  <path d="M35.5 321.1L229.4 217.1L263.7 280L68.3 382.4Z" fill="#EDE9DE"/>
+  <path d="M735.2 758.1L838.6 703.5L856 733.3L751.2 789.4Z" fill="#3F6DC4"/>
+  <!-- resting on a golden spiral that is not drawn -->
+  <path d="M30.8 219.1L122 169.3L138.4 198.2L46.5 247.6Z" fill="#DC3A2C"/>
+  <path d="M16.8 508.6L130.8 449.7L133.6 455.5L21.3 514.7Z" fill="#EDE9DE"/>
+  <path d="M904.8 823.6L1022.4 762L1024.5 768.5L908.8 830.8Z" fill="#EDE9DE"/>
+  <path d="M526.9 886.7L583 855.1L585.8 862.5L528.4 892.5Z" fill="#DC3A2C"/>
+</svg>

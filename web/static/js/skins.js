@@ -49,6 +49,7 @@ async function apply() {
   root.removeAttribute("style");
   for (const [k, v] of Object.entries(palette.colors)) root.style.setProperty("--" + kebab(k), v);
   root.style.colorScheme = palette.scheme;
+  root.dataset.scheme = palette.scheme;
   root.dataset.skin = skin.name;
   document.querySelector("meta[name=theme-color]").content = palette.colors.bg;
   active = { skin, palette, auto: !wanted, shapes };

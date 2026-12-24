@@ -1,0 +1,25 @@
+{
+  "label": "Canvas",
+  "scheme": "light",
+  "colors": {
+    "bg": "#F3F0E7",
+    "text": "#161614",
+    "sub": "#575246",
+    "accent": "#D3261B",
+    "onAccent": "#FFFFFF",
+    "boardLight": "#FCFAF4",
+    "boardDark": "#D2CEC3",
+    "hlLight": "#EBDDB4",
+    "hlDark": "#CDB67C",
+    "coordLight": "#8B8474",
+    "coordDark": "#5B5548",
+    "pieceWhite": "#FFFFFF",
+    "pieceBlack": "#161614",
+    "yellow": "#EDB20A",
+    "best": "#3F8F4A",
+    "good": "#86B06A",
+    "inaccuracy": "#E0A800",
+    "mistake": "#E2741E",
+    "blunder": "#D3212C"
+  }
+}
