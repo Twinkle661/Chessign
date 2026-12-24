@@ -1,0 +1,27 @@
+{
+  "label": "Graphite",
+  "scheme": "light",
+  "colors": {
+    "bg": "#C9CCCF",
+    "text": "#15181B",
+    "sub": "#454A50",
+    "accent": "#2A2E33",
+    "onAccent": "#F2F2EF",
+    "boardLight": "#E6E4DE",
+    "boardDark": "#727880",
+    "hlLight": "#E9D9A6",
+    "hlDark": "#A8945C",
+    "coordLight": "#5A5F66",
+    "coordDark": "#E6E4DE",
+    "pieceWhite": "#FBFAF6",
+    "pieceBlack": "#1B1D20",
+    "shadowLight": "#E9ECEF",
+    "shadowDark": "#A3A6A9",
+    "pieceShadow": "rgba(0,0,0,.28)",
+    "best": "#5B9E4D",
+    "good": "#8FB36F",
+    "inaccuracy": "#D9AE3A",
+    "mistake": "#E2833A",
+    "blunder": "#D24C48"
+  }
+}

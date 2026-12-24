@@ -1,0 +1,28 @@
+{
+  "label": "Deep",
+  "scheme": "dark",
+  "colors": {
+    "bg": "#0D171C",
+    "text": "#EDF3F3",
+    "sub": "#A9BABD",
+    "accent": "#E9B872",
+    "onAccent": "#1D1608",
+    "boardLight": "#A9BBBD",
+    "boardDark": "#4B6A70",
+    "hlLight": "#D9C48A",
+    "hlDark": "#94803F",
+    "coordLight": "#2C4146",
+    "coordDark": "#DCE7E7",
+    "pieceWhite": "#FFFFFF",
+    "pieceBlack": "#0F181C",
+    "backdrop": "radial-gradient(60vmax 50vmax at 10% 5%, #1E5A63 0%, transparent 70%), radial-gradient(55vmax 60vmax at 95% 30%, #5B3B2A 0%, transparent 70%), radial-gradient(70vmax 60vmax at 40% 110%, #1B3A55 0%, transparent 70%)",
+    "glass": "rgba(20,34,40,.52)",
+    "glassEdge": "rgba(255,255,255,.16)",
+    "glassShadow": "rgba(0,0,0,.4)",
+    "best": "#5B9E4D",
+    "good": "#8FB36F",
+    "inaccuracy": "#D9AE3A",
+    "mistake": "#E2833A",
+    "blunder": "#D24C48"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "label": "Neumorphism",
+  "order": 1,
+  "required": [
+    "shadowLight",
+    "shadowDark",
+    "pieceShadow"
+  ],
+  "default": {
+    "light": "graphite",
+    "dark": "night"
+  }
+}

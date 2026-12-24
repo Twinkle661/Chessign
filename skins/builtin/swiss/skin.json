@@ -1,0 +1,13 @@
+{
+  "label": "Swiss",
+  "order": 2,
+  "required": [
+    "rule",
+    "hairline",
+    "pieceOutline"
+  ],
+  "default": {
+    "light": "paper",
+    "dark": "ink"
+  }
+}

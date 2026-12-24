@@ -1,0 +1,30 @@
+/* Flat colour, ruled lines, square corners, one accent. */
+:root { --radius: 0px; --radius-btn: 0px; --radius-board: 0px; --tray-pad: 0px; --gap: 12px; --bar-width: 10px; --line: var(--hairline); }
+.head { border-bottom: 3px solid var(--rule); padding-bottom: 8px; }
+.head h1 { font-size: 26px; font-weight: 750; letter-spacing: -.045em; }
+.who-name b { font-weight: 700; letter-spacing: -.01em; }
+.tray { border: 1px solid var(--rule); }
+.bar { border-radius: 0; border-right: 1px solid var(--rule); }
+.actions { gap: 0; border: 1px solid var(--rule); }
+.actions .btn { flex: 1 1 auto; margin: 0 0 -1px -1px; border-left: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.actions { overflow: hidden; }
+.btn { font-weight: 600; }
+.stepper .btn, .head .btn, #flip, dialog .btn { border: 1px solid var(--rule); }
+.stepper .btn { width: 36px; min-height: 36px; position: relative; }
+.stepper .btn::before { content: ""; position: absolute; inset: -4px; }
+@media (hover: hover) { .btn:not(:disabled, .primary):hover { background: var(--text); color: var(--bg); } }
+.btn:not(:disabled):active { background: var(--accent); color: var(--on-accent); }
+.actions .btn:disabled { opacity: 1; color: color-mix(in srgb, var(--text) 35%, transparent); }
+.card { padding: 12px 0 0; border-top: 1px solid var(--rule); }
+.eval b { font: 750 34px/1 var(--font); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.mv, .choice span, .dot, .swatch, .badge { border-radius: 0; }
+.choice { padding: 0; gap: 0; border-color: var(--rule); }
+.choice label + label { border-left: 1px solid var(--rule); }
+.switch input, .switch input::after { border-radius: 0; }
+.switch input { background: var(--bg); border: 1px solid var(--rule); }
+.switch input::after { top: 3px; left: 3px; background: var(--text); }
+dialog { border: 1px solid var(--rule); }
+dialog h2 { font-size: 26px; font-weight: 750; letter-spacing: -.04em; }
+dialog input[type=text], textarea { border-color: var(--rule); }
+.piece path { stroke: var(--piece-outline); stroke-width: 22; paint-order: stroke; stroke-linejoin: round; }
+.piece.black path { stroke: var(--piece-white); stroke-width: 14; }

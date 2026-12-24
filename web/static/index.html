@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chessign</title>
+<meta name="theme-color" content="#C9CCCF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chessign">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="/icons/192.png">
+<link rel="apple-touch-icon" href="/icons/180.png">
+<link rel="stylesheet" href="/css/base.css">
+<script type="module" src="/js/app.js"></script>
+</head>
+<body hidden>
+<svg hidden>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="head">
+    <h1>Chessign</h1>
+    <button id="status" class="status" type="button"></button>
+    <button id="settings" class="btn icon" type="button" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+  </header>
+
+  <div class="who" id="opponent">
+    <div class="who-name"><b id="opp-name"></b> <span id="opp-side"></span></div>
+    <div class="stepper" id="level" role="group" aria-label="Engine level">
+      <button class="btn icon" type="button" data-step="-1" aria-label="Easier">−</button>
+      <output id="level-value"></output>
+      <button class="btn icon" type="button" data-step="1" aria-label="Harder">+</button>
+    </div>
+    <button class="btn" id="flip" type="button">Flip board</button>
+  </div>
+
+  <div class="tray" id="tray">
+    <div class="bar" id="bar" role="img"><i></i></div>
+    <div class="board" id="board" role="group" aria-label="Chess board"></div>
+  </div>
+
+  <div class="who" id="player">
+    <div class="who-name"><b>You</b> <span id="player-side"></span></div>
+    <div class="turn" id="turn" aria-live="polite"></div>
+  </div>
+
+  <main class="side">
+    <div class="actions">
+      <button class="btn icon" id="prev" type="button" aria-label="Previous move"><svg><use href="#i-prev"/></svg></button>
+      <button class="btn icon" id="next" type="button" aria-label="Next move"><svg><use href="#i-next"/></svg></button>
+      <button class="btn grow" id="undo" type="button">Undo</button>
+      <button class="btn grow" id="copy" type="button">Copy</button>
+      <button class="btn grow" id="saves" type="button">Saves</button>
+      <button class="btn primary grow" id="new" type="button">New game</button>
+    </div>
+    <label class="switch"><span>Details</span><input type="checkbox" id="details" role="switch"></label>
+    <section class="card" id="analysis" aria-label="Analysis">
+      <div class="eval"><b id="eval"></b> <span id="expected"></span> <span id="depth"></span></div>
+      <ol id="lines"></ol>
+    </section>
+    <section class="card" id="history" aria-label="Moves">
+      <ul class="legend" id="legend"></ul>
+      <div class="moves" id="moves"></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog id="dialog"></dialog>
+</body>
+</html>

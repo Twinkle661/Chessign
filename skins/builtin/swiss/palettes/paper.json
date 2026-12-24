@@ -1,0 +1,27 @@
+{
+  "label": "Paper",
+  "scheme": "light",
+  "colors": {
+    "bg": "#FFFFFF",
+    "text": "#111111",
+    "sub": "#5C5C5C",
+    "accent": "#D6001C",
+    "onAccent": "#FFFFFF",
+    "boardLight": "#F1F1EF",
+    "boardDark": "#B9B9B5",
+    "hlLight": "#FFD9D4",
+    "hlDark": "#EFA79E",
+    "coordLight": "#6A6A6A",
+    "coordDark": "#2E2E2E",
+    "pieceWhite": "#FFFFFF",
+    "pieceBlack": "#111111",
+    "rule": "#111111",
+    "hairline": "#D9D9D6",
+    "pieceOutline": "#111111",
+    "best": "#5B9E4D",
+    "good": "#8FB36F",
+    "inaccuracy": "#D9AE3A",
+    "mistake": "#E2833A",
+    "blunder": "#D24C48"
+  }
+}

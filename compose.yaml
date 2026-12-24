@@ -1,0 +1,10 @@
+services:
+  chessign:
+    image: ghcr.io/twinkle661/chessign:latest
+    container_name: chessign
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+      - ./skins:/skins:ro # your own skins, optional

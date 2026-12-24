@@ -1,0 +1,14 @@
+{
+  "label": "Glassmorphism",
+  "order": 3,
+  "required": [
+    "backdrop",
+    "glass",
+    "glassEdge",
+    "glassShadow"
+  ],
+  "default": {
+    "light": "dawn",
+    "dark": "deep"
+  }
+}

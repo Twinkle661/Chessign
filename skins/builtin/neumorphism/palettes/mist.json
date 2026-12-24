@@ -1,0 +1,27 @@
+{
+  "label": "Mist",
+  "scheme": "light",
+  "colors": {
+    "bg": "#E7E5E1",
+    "text": "#33332F",
+    "sub": "#625F5A",
+    "accent": "#6F7D71",
+    "onAccent": "#FFFFFF",
+    "boardLight": "#F4F1EC",
+    "boardDark": "#B5AEA2",
+    "hlLight": "#E8E2BE",
+    "hlDark": "#C7BE8E",
+    "coordLight": "#7A7468",
+    "coordDark": "#F4F1EC",
+    "pieceWhite": "#FBFAF6",
+    "pieceBlack": "#1B1D20",
+    "shadowLight": "#FFFFFF",
+    "shadowDark": "#C3C0BB",
+    "pieceShadow": "rgba(0,0,0,.24)",
+    "best": "#5B9E4D",
+    "good": "#8FB36F",
+    "inaccuracy": "#D9AE3A",
+    "mistake": "#E2833A",
+    "blunder": "#D24C48"
+  }
+}

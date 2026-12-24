@@ -1,0 +1,24 @@
+/* Soft surfaces pushed out of, or pressed into, the page. */
+:root {
+  --radius: 20px; --radius-btn: 22px; --radius-board: 10px;
+  --out: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+  --out-sm: 3px 3px 7px var(--shadow-dark), -3px -3px 7px var(--shadow-light);
+  --in: inset 3px 3px 7px var(--shadow-dark), inset -3px -3px 7px var(--shadow-light);
+}
+.tray { box-shadow: var(--out); }
+.bar { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4); }
+.btn { box-shadow: var(--out-sm); }
+.btn:not(:disabled):active, .btn[aria-pressed=true] { box-shadow: var(--in); }
+.btn:disabled { box-shadow: none; }
+.btn.icon { border-radius: 50%; }
+.stepper .btn { width: 36px; min-height: 36px; position: relative; }
+.stepper .btn::before { content: ""; position: absolute; inset: -4px; }
+.card, .choice { box-shadow: var(--in); border: 0; }
+.switch input { background: var(--bg); box-shadow: var(--in); }
+.switch input::after { box-shadow: 1px 1px 4px var(--shadow-dark); }
+.switch input:checked { background: var(--accent); box-shadow: none; }
+dialog { box-shadow: 0 20px 60px rgba(0, 0, 0, .3); }
+dialog input[type=text], textarea { border: 0; box-shadow: var(--in); }
+.promotion .btn { background: var(--board-dark); }
+.piece { filter: drop-shadow(0 3px 2px var(--piece-shadow)); }
+.piece.white path { stroke: rgba(20, 22, 26, .5); stroke-width: 13; paint-order: stroke; }

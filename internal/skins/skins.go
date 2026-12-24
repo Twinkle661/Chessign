@@ -1,0 +1,211 @@
+// Package skins loads skins (materials, type, pieces) and their palettes (colours only).
+package skins
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"path"
+	"regexp"
+	"sort"
+	"strings"
+)
+
+// commonColors must be present in every palette. A skin can require more in skin.json.
+var commonColors = []string{
+	"bg", "text", "sub", "accent", "onAccent",
+	"boardLight", "boardDark", "hlLight", "hlDark", "coordLight", "coordDark",
+	"pieceWhite", "pieceBlack",
+	"best", "good", "inaccuracy", "mistake", "blunder",
+}
+
+var (
+	validName  = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
+	validColor = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9]*$`)
+)
+
+type Palette struct {
+	Name   string            `json:"name"`
+	Label  string            `json:"label"`
+	Scheme string            `json:"scheme"` // "light" or "dark"
+	Colors map[string]string `json:"colors"`
+}
+
+type Skin struct {
+	Name     string    `json:"name"`
+	Label    string    `json:"label"`
+	Order    int       `json:"order"`
+	Required []string  `json:"required,omitempty"`
+	Default  Defaults  `json:"default"`
+	Pieces   bool      `json:"pieces"` // has its own piece SVGs
+	Palettes []Palette `json:"palettes"`
+
+	files fs.FS
+}
+
+// Defaults are the palettes used when the browser follows the system's light or dark setting.
+type Defaults struct {
+	Light string `json:"light"`
+	Dark  string `json:"dark"`
+}
+
+type Set struct {
+	List []*Skin
+	by   map[string]*Skin
+}
+
+// Load reads every folder of each source in turn. A bad skin, or one whose name is taken, is logged and skipped.
+func Load(sources ...fs.FS) (*Set, error) {
+	s := &Set{by: map[string]*Skin{}}
+	for _, src := range sources {
+		dirs, err := fs.ReadDir(src, ".")
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		for _, d := range dirs {
+			if strings.HasPrefix(d.Name(), ".") {
+				continue
+			}
+			// Stat follows links, so a linked skin folder works too.
+			if info, err := fs.Stat(src, d.Name()); err != nil || !info.IsDir() {
+				continue
+			}
+			sk, err := load(src, d.Name())
+			if err != nil {
+				slog.Warn("skin skipped", "skin", d.Name(), "reason", err)
+				continue
+			}
+			if s.by[sk.Name] != nil {
+				slog.Warn("skin skipped", "skin", d.Name(), "reason", "the name is already in use")
+				continue
+			}
+			s.by[sk.Name] = sk
+		}
+	}
+	if len(s.by) == 0 {
+		return nil, errors.New("no usable skin found")
+	}
+	for _, sk := range s.by {
+		s.List = append(s.List, sk)
+	}
+	sort.Slice(s.List, func(i, j int) bool {
+		a, b := s.List[i], s.List[j]
+		if a.Order != b.Order {
+			return a.Order < b.Order
+		}
+		return a.Name < b.Name
+	})
+	return s, nil
+}
+
+func load(src fs.FS, name string) (*Skin, error) {
+	if !validName.MatchString(name) {
+		return nil, errors.New("folder names may use only a-z, 0-9 and -")
+	}
+	dir, err := fs.Sub(src, name)
+	if err != nil {
+		return nil, err
+	}
+	sk := &Skin{Order: 1000}
+	if err := readJSON(dir, "skin.json", sk); err != nil {
+		return nil, err
+	}
+	sk.Name, sk.files = name, dir
+	if sk.Label == "" {
+		sk.Label = name
+	}
+	if _, err := fs.Stat(dir, "skin.css"); err != nil {
+		return nil, err
+	}
+	if sk.Pieces, err = hasPieces(dir); err != nil {
+		return nil, err
+	}
+
+	files, err := fs.Glob(dir, "palettes/*.json")
+	if err != nil {
+		return nil, err
+	}
+	schemes := map[string]string{}
+	for _, f := range files {
+		p := Palette{}
+		if err := readJSON(dir, f, &p); err != nil {
+			return nil, err
+		}
+		p.Name = strings.TrimSuffix(path.Base(f), ".json")
+		if p.Label == "" {
+			p.Label = p.Name
+		}
+		if p.Scheme != "light" && p.Scheme != "dark" {
+			return nil, fmt.Errorf(`%s: scheme must be "light" or "dark"`, f)
+		}
+		for _, c := range append(append([]string{}, commonColors...), sk.Required...) {
+			if p.Colors[c] == "" {
+				return nil, fmt.Errorf("%s: colour %q is missing", f, c)
+			}
+		}
+		for c := range p.Colors {
+			if !validColor.MatchString(c) {
+				return nil, fmt.Errorf("%s: bad colour name %q", f, c)
+			}
+		}
+		schemes[p.Name] = p.Scheme
+		sk.Palettes = append(sk.Palettes, p)
+	}
+	if len(sk.Palettes) == 0 {
+		return nil, errors.New("no palettes")
+	}
+	for _, d := range []string{sk.Default.Light, sk.Default.Dark} {
+		if _, ok := schemes[d]; !ok {
+			return nil, fmt.Errorf("default palette %q does not exist", d)
+		}
+	}
+	return sk, nil
+}
+
+// hasPieces: a skin brings all twelve pieces (wK.svg ... bP.svg) or none.
+func hasPieces(dir fs.FS) (bool, error) {
+	if _, err := fs.Stat(dir, "pieces"); err != nil {
+		return false, nil
+	}
+	for _, c := range "wb" {
+		for _, t := range "KQRBNP" {
+			f := fmt.Sprintf("pieces/%c%c.svg", c, t)
+			if _, err := fs.Stat(dir, f); err != nil {
+				return false, fmt.Errorf("%s is missing", f)
+			}
+		}
+	}
+	return true, nil
+}
+
+func readJSON(dir fs.FS, name string, v any) error {
+	data, err := fs.ReadFile(dir, name)
+	if err != nil {
+		return err
+	}
+	if err := json.Unmarshal(data, v); err != nil {
+		return fmt.Errorf("%s: %w", name, err)
+	}
+	return nil
+}
+
+// ServeHTTP serves /{skin}/{file}.
+func (s *Set) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	name, file, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, "/"), "/")
+	sk := s.by[name]
+	if sk == nil || !fs.ValidPath(file) {
+		http.NotFound(w, r)
+		return
+	}
+	if info, err := fs.Stat(sk.files, file); err != nil || info.IsDir() {
+		http.NotFound(w, r)
+		return
+	}
+	http.ServeFileFS(w, r, sk.files, file)
+}

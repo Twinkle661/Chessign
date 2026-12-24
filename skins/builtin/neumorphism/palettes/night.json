@@ -1,0 +1,27 @@
+{
+  "label": "Night",
+  "scheme": "dark",
+  "colors": {
+    "bg": "#25282C",
+    "text": "#ECEDEE",
+    "sub": "#A5AAB0",
+    "accent": "#D4A65A",
+    "onAccent": "#1E1A12",
+    "boardLight": "#9AA0A6",
+    "boardDark": "#585F67",
+    "hlLight": "#C9B57A",
+    "hlDark": "#8F7D45",
+    "coordLight": "#3A3F45",
+    "coordDark": "#D2D6DA",
+    "pieceWhite": "#FBFAF6",
+    "pieceBlack": "#1B1D20",
+    "shadowLight": "#30343A",
+    "shadowDark": "#191B1E",
+    "pieceShadow": "rgba(0,0,0,.55)",
+    "best": "#5B9E4D",
+    "good": "#8FB36F",
+    "inaccuracy": "#D9AE3A",
+    "mistake": "#E2833A",
+    "blunder": "#D24C48"
+  }
+}

@@ -1,0 +1,92 @@
+package api
+
+import (
+	"encoding/json"
+	"io/fs"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/Twinkle661/Chessign/internal/skins"
+	"github.com/Twinkle661/Chessign/internal/store"
+	builtin "github.com/Twinkle661/Chessign/skins"
+	"github.com/Twinkle661/Chessign/web"
+)
+
+func newHandler(t *testing.T) http.Handler {
+	t.Helper()
+	st, err := store.Open(filepath.Join(t.TempDir(), "state.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	static, _ := fs.Sub(web.Static, "static")
+	shipped, _ := fs.Sub(builtin.Builtin, "builtin")
+	sk, err := skins.Load(shipped)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := New(st, sk, static, shipped, http.NotFoundHandler())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h
+}
+
+func do(h http.Handler, method, path, ctype, body string) *httptest.ResponseRecorder {
+	r := httptest.NewRequest(method, path, strings.NewReader(body))
+	r.Header.Set("Content-Type", ctype)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	return w
+}
+
+func TestPutRecord(t *testing.T) {
+	h := newHandler(t)
+	game := func(moves string) string {
+		return `{"baseRev":0,"device":"x","game":{"id":"g","moves":[` + moves + `],"side":"w","opponent":{"type":"none","level":0},"result":"*"}}`
+	}
+	const js = "application/json"
+	for _, c := range []struct {
+		name, path, ctype, body string
+		want                    int
+	}{
+		{"form post", "current", "text/plain", game(`"e2e4"`), 415},
+		{"illegal move", "current", js, game(`"e2e5"`), 400},
+		{"no baseRev", "current", js, `{"game":null}`, 400},
+		{"unknown record", "9", js, game(`"e2e4"`), 404},
+		{"too large", "current", js, `{"device":"` + strings.Repeat("x", maxBody) + `"}`, 400},
+		{"slot with autosave", "1", js, `{"baseRev":0,"autosave":true}`, 400},
+		{"valid", "current", js, game(`"e2e4"`), 200},
+		{"stale", "current", js, game(`"d2d4"`), 409},
+	} {
+		if w := do(h, "PUT", "/api/records/"+c.path, c.ctype, c.body); w.Code != c.want {
+			t.Errorf("%s: %d %s, want %d", c.name, w.Code, w.Body, c.want)
+		}
+	}
+	var recs map[string]store.Record
+	json.Unmarshal(do(h, "GET", "/api/records", "", "").Body.Bytes(), &recs)
+	if len(recs) != 4 || recs["current"].Game.Moves[0] != "e2e4" {
+		t.Fatalf("records = %+v", recs)
+	}
+}
+
+func TestEveryOfflineFileIsServed(t *testing.T) {
+	h := newHandler(t)
+	sw := do(h, "GET", "/sw.js", "", "").Body.String()
+	if strings.Contains(sw, "__VERSION__") || strings.Contains(sw, "__FILES__") {
+		t.Fatal("service worker template was not filled in")
+	}
+	_, rest, _ := strings.Cut(sw, "const FILES = ")
+	list, _, _ := strings.Cut(rest, ";")
+	var urls []string
+	if err := json.Unmarshal([]byte(list), &urls); err != nil || len(urls) < 15 {
+		t.Fatalf("%v: %s", err, list)
+	}
+	for _, u := range urls {
+		if w := do(h, "GET", u, "", ""); w.Code != 200 {
+			t.Errorf("%s: %d", u, w.Code)
+		}
+	}
+}
