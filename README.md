@@ -2,7 +2,11 @@
 
 A self-hosted chess board for playing and studying, on every screen you own, with or without a connection.
 
-![Chessign in three skins](docs/skins.png)
+![Chessign on a desktop screen, in the Swiss skin](docs/desktop.png)
+
+On a phone, in the Neumorphism, Swiss and Glassmorphism skins:
+
+![Chessign on a phone, in three skins](docs/skins.png)
 
 - **Works offline.** Stockfish runs in the browser. Install the page as an app and it plays without a server.
 - **Follows you.** The current game and three save slots sync between devices. If two devices changed the same game, you see both boards and choose.
