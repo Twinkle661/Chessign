@@ -95,6 +95,8 @@ dialog .btn:not(.primary) { box-shadow: inset 0 0 0 1px var(--line); }
   }
   .bar { left: 0; right: 0; top: 100%; width: auto; height: 5px; flex-direction: row; justify-content: flex-start; }
   .bar.flipped { justify-content: flex-end; }
+  .bar i { width: var(--white, 50%); height: 100%; }
+  :root[data-scheme=light] .bar { box-shadow: 0 0 0 1px var(--line); }
   #player { padding-top: 5px; }
   #player .who-name span, .turn { color: var(--text); }
   .side { padding: 58px 0 calc(16px + env(safe-area-inset-bottom)); }

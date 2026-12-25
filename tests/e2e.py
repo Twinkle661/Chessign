@@ -92,6 +92,14 @@ def run(p):
     dark = lambda s: a.page.locator(f"#board [data-sq={s}].dark").count() == 1
     check("a1 and h8 are dark, h1 and a8 are light", dark("a1") and dark("h8") and not dark("h1") and not dark("a8"))
 
+    # the evaluation bar shows White's share whichever way a skin lays it
+    for size in ((1280, 720), (390, 844)):
+        a.page.set_viewport_size(dict(width=size[0], height=size[1]))
+        off = lambda: a.page.evaluate("""() => { const bar = document.getElementById('bar'), r = bar.getBoundingClientRect(), w = bar.firstElementChild.getBoundingClientRect();
+          return Math.abs(100 * w.width * w.height / (r.width * r.height) - parseFloat(bar.style.getPropertyValue('--white'))); }""")
+        check(f"the evaluation bar is right at {size[0]}x{size[1]}", wait(lambda: off() < 3, 10))
+    a.page.set_viewport_size(dict(width=1280, height=720))
+
     # play, upload only after the reply
     a.move("e2", "e4")
     a.status("Synced")

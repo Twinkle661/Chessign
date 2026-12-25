@@ -321,7 +321,7 @@ function render() {
 
   const e = g.analysis[ply], white = G.expected(e);
   $("bar").classList.toggle("flipped", g.side === "b");
-  $("bar").firstElementChild.style.height = white + "%";
+  $("bar").style.setProperty("--white", white + "%"); // skins decide which way the bar runs
   $("bar").setAttribute("aria-label", "Evaluation " + G.formatEval(e));
 
   $("prev").disabled = ply === 0;
