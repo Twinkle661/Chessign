@@ -89,6 +89,9 @@ def run(p):
     a = Device(b, "A", permissions=["clipboard-read", "clipboard-write"])
     a.my_move()
 
+    dark = lambda s: a.page.locator(f"#board [data-sq={s}].dark").count() == 1
+    check("a1 and h8 are dark, h1 and a8 are light", dark("a1") and dark("h8") and not dark("h1") and not dark("a8"))
+
     # play, upload only after the reply
     a.move("e2", "e4")
     a.status("Synced")

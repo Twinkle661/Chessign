@@ -11,7 +11,7 @@ export function squares(side) {
   return ranks.flatMap((r) => files.map((f) => f + r));
 }
 
-const isLight = (sq) => (sq.charCodeAt(0) + +sq[1]) % 2 === 0;
+const isLight = (sq) => (sq.charCodeAt(0) + +sq[1]) % 2 === 1; // a1 is dark
 
 // A small, read-only picture of a position.
 export function miniBoard(chess, side, last) {
