@@ -1,5 +1,5 @@
 // Pure functions on a game: { id, createdAt, moves (UCI), side, opponent, result, analysis }.
-import { Chess } from "/vendor/chess.js";
+import { Chess } from "../vendor/chess.js";
 
 export const START_FEN = new Chess().fen();
 export const DEPTH = 18; // ratings use this depth only, so every device rates a move alike

@@ -1,6 +1,6 @@
 /* Structure only. Colours come from the palette as variables; materials, type and shape come from the skin. */
-@font-face { font-family: Inter; src: url("/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: Inter; src: url("../fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 
 :root {
   /* Skins may change these. */
@@ -75,6 +75,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .status { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--sub); font-size: 13px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--best); }
 .status:is([data-status=pending], [data-status=starting])::before { background: var(--inaccuracy); }
+.status[data-status=demo]::before { display: none; }
 .status[data-status=offline]::before { background: none; border: 2px solid var(--sub); }
 .status:is([data-status=conflict], [data-status=login], [data-status=error])::before { background: var(--blunder); }
 .status:is([data-status=conflict], [data-status=login], [data-status=error]) { color: var(--text); font-weight: 600; }
@@ -96,6 +97,7 @@ button { cursor: pointer; touch-action: manipulation; }
   min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--radius-btn); background: var(--bg); color: var(--text);
   font-weight: 500; font-size: 14px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
+a.btn { text-decoration: none; }
 .btn.primary { background: var(--accent); color: var(--on-accent); }
 .btn.icon { width: 44px; padding: 0; flex: none; font-size: 18px; }
 .btn:disabled { opacity: .4; cursor: default; }

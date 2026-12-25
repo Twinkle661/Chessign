@@ -2,6 +2,7 @@
 package main
 
 import (
+	"errors"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -19,7 +20,11 @@ import (
 )
 
 func main() {
-	if err := run(); err != nil {
+	start := run
+	if len(os.Args) > 1 {
+		start = export
+	}
+	if err := start(); err != nil {
 		slog.Error("stopped", "err", err)
 		os.Exit(1)
 	}
@@ -54,6 +59,30 @@ func run() error {
 	}
 	slog.Info("listening", "addr", srv.Addr, "skins", len(sk.List))
 	return srv.ListenAndServe()
+}
+
+// export writes the app as static files, for a host that runs no programs: chessign export DIR [URL].
+func export() error {
+	if len(os.Args) < 3 || os.Args[1] != "export" {
+		return errors.New("usage: chessign, or chessign export DIR [URL]")
+	}
+	static, err := fs.Sub(web.Static, "static")
+	if err != nil {
+		return err
+	}
+	shipped, err := fs.Sub(builtin.Builtin, "builtin")
+	if err != nil {
+		return err
+	}
+	sk, err := skins.Load(shipped)
+	if err != nil {
+		return err
+	}
+	url := ""
+	if len(os.Args) > 3 {
+		url = os.Args[3]
+	}
+	return api.Export(os.Args[2], url, sk, static, shipped)
 }
 
 func env(key, fallback string) string {

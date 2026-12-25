@@ -5,7 +5,9 @@ import (
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -85,7 +87,7 @@ func TestEveryOfflineFileIsServed(t *testing.T) {
 		t.Fatalf("%v: %s", err, list)
 	}
 	for _, u := range urls {
-		if w := do(h, "GET", u, "", ""); w.Code != 200 {
+		if w := do(h, "GET", "/"+strings.TrimPrefix(u, "./"), "", ""); w.Code != 200 {
 			t.Errorf("%s: %d", u, w.Code)
 		}
 	}
@@ -109,4 +111,52 @@ func TestPutProfile(t *testing.T) {
 	if got := do(h, "GET", "/api/profile", "", "").Body.String(); !strings.Contains(got, `"name":"Ann"`) {
 		t.Fatal(got)
 	}
+}
+
+func TestExport(t *testing.T) {
+	static, _ := fs.Sub(web.Static, "static")
+	shipped, _ := fs.Sub(builtin.Builtin, "builtin")
+	sk, err := skins.Load(shipped)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err := Export(dir, "https://example.com/chess", sk, static, shipped); err != nil {
+		t.Fatal(err)
+	}
+	files := os.DirFS(dir)
+	read := func(name string) string {
+		data, err := fs.ReadFile(files, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	if page := read("index.html"); !strings.Contains(page, "data-demo") || !strings.Contains(page, "Content-Security-Policy") || !strings.Contains(page, "https://example.com/chess/preview.png") {
+		t.Fatal(page)
+	}
+	var urls []string
+	_, rest, _ := strings.Cut(read("sw.js"), "const FILES = ")
+	if err := json.NewDecoder(strings.NewReader(rest)).Decode(&urls); err != nil || len(urls) < 20 {
+		t.Fatal(err, urls)
+	}
+	for _, u := range append(urls, "api/skins") {
+		if u == "./" {
+			u = "index.html"
+		}
+		if _, err := fs.Stat(files, u); err != nil {
+			t.Error(err)
+		}
+	}
+	// A path from the root of the site would miss the folder the demo lives in.
+	rooted := regexp.MustCompile("[\"'`(]/(api|css|engine|fonts|icons|js|skins|vendor|sw\\.js|manifest)")
+	fs.WalkDir(files, ".", func(p string, d fs.DirEntry, err error) error {
+		if d.IsDir() || !regexp.MustCompile(`\.(js|css|html|webmanifest)$`).MatchString(p) || strings.HasPrefix(p, "engine/") {
+			return nil
+		}
+		if m := rooted.FindString(read(p)); m != "" {
+			t.Errorf("%s has a path from the root: %s", p, m)
+		}
+		return nil
+	})
 }

@@ -14,7 +14,7 @@ export const color = (skin = active.skin, scheme = active.palette.scheme) => own
 
 export async function init(callback) {
   onApply = callback;
-  glyphs = await (await fetch("/js/pieces.json")).json();
+  glyphs = await (await fetch("js/pieces.json")).json();
   list = setting("skins") || [];
   if (list.length) await apply();
   const fresh = refresh();
@@ -24,7 +24,7 @@ export async function init(callback) {
 
 async function refresh() {
   try {
-    const res = await fetch("/api/skins", { redirect: "manual" });
+    const res = await fetch("api/skins", { redirect: "manual" });
     if (!res.ok) return;
     const next = await res.json();
     if (JSON.stringify(next) === JSON.stringify(list)) return;
@@ -68,8 +68,8 @@ async function apply() {
   const wanted = skin.palettes.find((p) => p.name === name);
   const palette = custom ? customPalette(skin, scheme, color(skin, scheme)) : wanted || skin.palettes.find((p) => p.name === skin.default[system]);
   const [shapes] = await Promise.all([
-    skin.pieces === "shapes" ? fetch(`/skins/${skin.name}/pieces.json`).then((r) => r.json()).catch(() => null) : null,
-    stylesheet(`/skins/${skin.name}/skin.css`),
+    skin.pieces === "shapes" ? fetch(`skins/${skin.name}/pieces.json`).then((r) => r.json()).catch(() => null) : null,
+    stylesheet(`skins/${skin.name}/skin.css`),
   ]);
   paint(palette);
   document.documentElement.dataset.skin = skin.name;
@@ -100,7 +100,7 @@ function stylesheet(href) {
 export function piece(type, color) {
   if (active?.skin.pieces === "images") {
     const img = document.createElement("img");
-    img.src = `/skins/${active.skin.name}/pieces/${color}${type.toUpperCase()}.svg`;
+    img.src = `skins/${active.skin.name}/pieces/${color}${type.toUpperCase()}.svg`;
     img.alt = "";
     img.draggable = false;
     img.className = "piece";

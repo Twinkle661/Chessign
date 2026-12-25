@@ -236,6 +236,12 @@ skins/
 - 走法不合法、字段错误返回 400；请求体上限 1 MB。
 - 写接口只接受 `application/json`，不返回 CORS 头。
 
+### 静态试玩版
+
+- `chessign export DIR [URL]` 用同一份代码导出静态文件：没有同步和 MCP，对局只存在访客自己的浏览器里。
+- 推到 `main` 时由 GitHub Actions 发布到 GitHub Pages。
+- 应用内的路径都是相对路径，因此可以放在网站的任意目录下。
+
 ### 存储
 
 - 对局存在 `/data/state.json`，用户名、头像和自选颜色存在 `/data/profile.json`。写入时先写临时文件、落盘，再改名替换。

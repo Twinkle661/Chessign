@@ -7,6 +7,7 @@ import { deviceName, setting } from "./local.js";
 import { picker } from "./picker.js";
 import * as profile from "./profile.js";
 import { SLOTS } from "./records.js";
+import { DEMO } from "./server.js";
 import * as skins from "./skins.js";
 
 const COLOR = { w: "White", b: "Black" };
@@ -58,6 +59,12 @@ export function newGameDialog(records) {
 
 const slotInfo = (title, r) => el("div", {}, el("b", {}, title), el("span", {}, describe(r?.game)),
   el("small", {}, [when(r?.game && r.updatedAt), r?.game && r.device].filter(Boolean).join(", ")));
+
+export const demoDialog = () => dialog("This is a demo", (close) => [
+  el("p", {}, "The board, the engine and the analysis all run in your browser. Your games stay on this device, and nobody else sees them."),
+  el("p", {}, "To carry a game from one device to another, host Chessign yourself."),
+  buttons(el("a", { class: "btn", href: "https://github.com/Twinkle661/Chessign", target: "_blank", rel: "noopener" }, "Source code"), button("Play", () => close(), "primary")),
+]);
 
 // Asked only when every slot already holds a game.
 export function slotDialog(records) {
@@ -186,7 +193,7 @@ export function settingsDialog(records, backup, on) {
             await on.autosave(e.target.checked);
             drawSaves();
           } })),
-        el("p", { class: "note" }, autosave ? `Every move is saved to slot ${boundSlot}.` : "Slots change only when you press Save. The current game always syncs."),
+        el("p", { class: "note" }, autosave ? `Every move is saved to slot ${boundSlot}.` : `Slots change only when you press Save. The current game always ${DEMO ? "stays in this browser" : "syncs"}.`),
         ...SLOTS.map((slot) => {
           const r = records.all[slot], load = button("Load", () => { close(); on.load(slot); });
           load.disabled = !r.game;
@@ -215,7 +222,7 @@ export function settingsDialog(records, backup, on) {
       saves,
       el("section", {}, el("h3", {}, "Appearance"), looks),
       el("section", {}, el("h3", {}, "This device"),
-      field("Device name", el("input", { type: "text", maxLength: 40, value: deviceName(), "aria-label": "Device name", onchange: (e) => setting("device", e.target.value.trim()) })),
+      !DEMO && field("Device name", el("input", { type: "text", maxLength: 40, value: deviceName(), "aria-label": "Device name", onchange: (e) => setting("device", e.target.value.trim()) })),
       el("label", { class: "switch" }, el("span", {}, "Low memory mode"),
         el("input", { type: "checkbox", role: "switch", checked: !!setting("lowMemory"), onchange: (e) => { setting("lowMemory", e.target.checked); on.lowMemory(); } })),
       el("p", { class: "note" }, "Uses one engine instead of two. Turn it on if the app reloads by itself on a phone.")),

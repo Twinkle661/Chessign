@@ -1,3 +1,6 @@
+// The static demo (`chessign export`) has no server: nothing syncs, and everything stays in this browser.
+export const DEMO = "demo" in document.documentElement.dataset;
+
 // Requests to the server. Errors carry a kind: offline, login or error.
 export async function request(method, url, body) {
   const fail = (kind, msg) => Object.assign(new Error(msg), { kind });

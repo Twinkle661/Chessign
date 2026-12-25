@@ -1,8 +1,8 @@
 // Stockfish in Web Workers: one instance plays, the other analyses.
 import { DEPTH, isFinal, outcome, replay } from "./game.js";
 
-const SCRIPT = "/engine/stockfish-19-lite-single.js";
-const WASM = "/engine/stockfish-19-lite-single.wasm";
+const SCRIPT = "engine/stockfish-19-lite-single.js";
+const WASM = new URL("engine/stockfish-19-lite-single.wasm", document.baseURI).href;
 const FIRST_DEPTH = 14; // shown while the search goes on to DEPTH
 const PV_LENGTH = 8;
 

@@ -233,17 +233,17 @@ func serviceWorker(web, builtin fs.FS) ([]byte, error) {
 	}
 	var urls []string
 	version := sha256.New()
-	for prefix, files := range map[string]fs.FS{"/": web, "/skins/": builtin} {
+	for prefix, files := range map[string]fs.FS{"": web, "skins/": builtin} {
 		sums, err := hashes(files)
 		if err != nil {
 			return nil, err
 		}
 		for p, sum := range sums {
 			switch {
-			case p == "sw.js", strings.HasSuffix(p, "LICENSE"), strings.HasSuffix(p, ".txt"), prefix == "/skins/" && strings.HasSuffix(p, ".json") && !strings.HasSuffix(p, "/pieces.json"):
+			case p == "sw.js", strings.HasSuffix(p, "LICENSE"), strings.HasSuffix(p, ".txt"), prefix == "skins/" && strings.HasSuffix(p, ".json") && !strings.HasSuffix(p, "/pieces.json"):
 				continue
 			case p == "index.html":
-				p = ""
+				p = "./"
 			}
 			urls = append(urls, prefix+p+"#"+sum)
 		}

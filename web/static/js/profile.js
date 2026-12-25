@@ -1,7 +1,7 @@
 // The player's name and picture. Shared by all devices; the latest edit wins.
 import { el } from "./dom.js";
 import { read, write } from "./local.js";
-import { request } from "./server.js";
+import { DEMO, request } from "./server.js";
 
 const SIZE = 128; // pixels
 export const DEFAULT_NAME = "You";
@@ -25,9 +25,10 @@ export async function update(change) {
 }
 
 export async function sync() {
+  if (DEMO) return;
   try {
-    let { body } = await request("GET", "/api/profile");
-    if (time(profile) > time(body)) ({ body } = await request("PUT", "/api/profile", profile));
+    let { body } = await request("GET", "api/profile");
+    if (time(profile) > time(body)) ({ body } = await request("PUT", "api/profile", profile));
     if (time(body) <= time(profile)) return;
     profile = body;
     await write("profile", profile);

@@ -2,6 +2,8 @@
 
 A self-hosted chess board for playing and studying, on every screen you own, with or without a connection.
 
+**[Try it in your browser](https://twinkle661.github.io/Chessign/)**: a demo without a server, so games stay in that browser.
+
 ![Chessign on a desktop screen, in the Swiss skin](docs/desktop.png)
 
 ![Chessign on a desktop screen, in the Suprematism skin](docs/desktop-suprematism.png)
@@ -54,12 +56,17 @@ Streamable HTTP at `/mcp`:
 
 An access proxy in front also blocks MCP clients that cannot log in there.
 
+## A copy without a server
+
+`chessign export DIR [URL]` writes the app as static files for any web host, in any folder. It plays, analyses and works offline, but has no sync and no MCP. The demo is made this way by `.github/workflows/demo.yml` on every push to `main`.
+
 ## Development
 
 ```sh
 go run .                                      # http://localhost:8080
 go test ./...
 go build -o /tmp/chessign . && python3 tests/e2e.py /tmp/chessign
+python3 tests/demo.py /tmp/chessign           # the static demo
 ```
 
 ## License

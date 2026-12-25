@@ -6,7 +6,7 @@
 //   conflict  the server's record, when both sides changed
 import { engineToMove, newGame, signature } from "./game.js";
 import { deviceName, read, write } from "./local.js";
-import { request } from "./server.js";
+import { DEMO, request } from "./server.js";
 
 export const SLOTS = ["1", "2", "3"];
 const NAMES = ["current", ...SLOTS];
@@ -17,7 +17,7 @@ const same = (a, b) => signature(a.game) === signature(b.game) && !!a.autosave =
 
 export class Records extends EventTarget {
   // Events: "adopt" (current game was replaced), "conflict", "status", "change" (another tab wrote).
-  status = "starting"; // starting | synced | pending | offline | conflict | login | error
+  status = "starting"; // starting | synced | pending | offline | conflict | login | error | demo
   error = "";
 
   async load() {
@@ -66,6 +66,7 @@ export class Records extends EventTarget {
   sync() { return this.run(true); }
 
   async run(pull) {
+    if (DEMO) return this.setStatus("demo");
     this.wantPull ||= pull;
     if (this.running) { this.again = true; return; }
     this.running = true;
@@ -89,7 +90,7 @@ export class Records extends EventTarget {
 
   async pass(pull) {
     if (pull) {
-      const { body } = await request("GET", "/api/records");
+      const { body } = await request("GET", "api/records");
       for (const n of NAMES) await this.compare(n, body[n]);
     }
     for (const n of NAMES) {
@@ -99,7 +100,7 @@ export class Records extends EventTarget {
       if (r.game && engineToMove(r.game) && !this.engineFailed) continue;
       const { game, updatedAt, device, autosave, boundSlot, baseRev, edit } = r;
       const isCurrent = n === "current";
-      const res = await request("PUT", "/api/records/" + n, {
+      const res = await request("PUT", "api/records/" + n, {
         baseRev, game, updatedAt, device, autosave: isCurrent && autosave, boundSlot: isCurrent ? boundSlot : "",
       });
       if (res.status === 409) {

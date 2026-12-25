@@ -1,6 +1,7 @@
-// The server fills in the version and the file list (see internal/api).
+// The server, or `chessign export`, fills in the version and the file list (see internal/api).
 const CACHE = "chessign-__VERSION__";
 const FILES = __FILES__;
+const BASE = new URL("./", location.href).pathname; // the app may live in a folder
 const EXTRA = "chessign-extra"; // files of mounted skins, kept after first use
 
 async function fetchOk(url) {
@@ -19,7 +20,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key !== CACHE && key !== EXTRA) await caches.delete(key);
+    for (const key of await caches.keys()) if (key.startsWith("chessign-") && key !== CACHE && key !== EXTRA) await caches.delete(key);
     await self.clients.claim();
   })());
 });
@@ -29,7 +30,7 @@ self.addEventListener("message", (e) => { if (e.data === "activate") self.skipWa
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  if (/^\/(api\/|mcp|reauth|healthz|sw\.js|cdn-cgi\/)/.test(url.pathname)) return;
+  if (!url.pathname.startsWith(BASE) || /^(api\/|mcp|reauth|healthz|sw\.js|cdn-cgi\/)/.test(url.pathname.slice(BASE.length))) return;
   e.respondWith(answer(url.pathname));
 });
 
@@ -37,7 +38,7 @@ async function answer(path) {
   const cache = await caches.open(CACHE);
   const hit = await cache.match(path);
   if (hit) return hit;
-  if (!path.startsWith("/skins/")) return fetch(path);
+  if (!path.startsWith(BASE + "skins/")) return fetch(path);
   const extra = await caches.open(EXTRA);
   try {
     const res = await fetchOk(path);

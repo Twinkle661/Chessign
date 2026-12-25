@@ -1,6 +1,6 @@
 // Ties the game, the engines, storage and the page together.
 import { Board } from "./board.js";
-import { conflictDialog, copyDialog, describe, newGameDialog, promotionDialog, settingsDialog, slotDialog } from "./dialogs.js";
+import { conflictDialog, copyDialog, demoDialog, describe, newGameDialog, promotionDialog, settingsDialog, slotDialog } from "./dialogs.js";
 import { $, confirm, el, toast } from "./dom.js";
 import { Analyser, Engine, opponentLimit } from "./engine.js";
 import * as G from "./game.js";
@@ -220,7 +220,7 @@ async function setAutosave(on) {
 }
 
 // ---------- sync ----------
-const STATUS = { starting: "Connecting", synced: "Synced", pending: "Waiting to upload", offline: "Offline", conflict: "Choose a version", login: "Sign in again", error: "Sync failed" };
+const STATUS = { starting: "Connecting", synced: "Synced", pending: "Waiting to upload", offline: "Offline", conflict: "Choose a version", login: "Sign in again", error: "Sync failed", demo: "Demo" };
 
 async function settleConflicts() {
   // One answer can settle several records, and new conflicts can arrive meanwhile, so look again each time.
@@ -253,8 +253,9 @@ function syncAll() {
 }
 
 function onStatusClick() {
-  if (records.status === "conflict") openConflicts();
-  else if (records.status === "login") location.href = "/reauth";
+  if (records.status === "demo") demoDialog();
+  else if (records.status === "conflict") openConflicts();
+  else if (records.status === "login") location.href = "reauth";
   else {
     if (records.status === "error") toast(records.error);
     syncAll();
@@ -380,6 +381,7 @@ async function main() {
   $("legend").append(...G.RATINGS.map((r) => el("li", {}, el("i", { class: "dot " + r.key }), r.label)));
   $("opp-avatar").append(profile.avatar("Stockfish"));
   await Promise.all([records.load(), profile.init(renderProfile), skins.init(() => { if (records.all) render(); })]);
+  await skins.setColors(profile.get().colors); // before the page shows, or it would flash the standard colour
   render();
   renderProfile();
   renderStatus();
@@ -425,7 +427,7 @@ function registerWorker() {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (hadWorker && !reloading) { reloading = true; location.reload(); }
   });
-  navigator.serviceWorker.register("/sw.js").then((reg) => {
+  navigator.serviceWorker.register("sw.js").then((reg) => {
     const offer = (w) => toast("A new version is ready", { label: "Reload", run: () => w.postMessage("activate") });
     if (reg.waiting && hadWorker) offer(reg.waiting);
     reg.addEventListener("updatefound", () => {
