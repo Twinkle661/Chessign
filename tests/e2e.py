@@ -203,6 +203,38 @@ def run(p):
     a.new_game("None"); a.until("#turn", "White to move")
     check("new game takes a free slot", a.local("1")["game"]["id"] == old and a.local("current")["boundSlot"] == "2")
 
+    # a colour of one's own
+    ink = lambda d: d.page.evaluate("document.documentElement.style.getPropertyValue('--ink')")
+    def custom(d):
+        d.click("#settings")
+        d.page.locator("dialog .choice label", has_text="Glassmorphism").click()
+        d.button("Custom"); d.page.wait_for_selector("dialog.sheet[open]")
+    before = a.page.evaluate("[localStorage.getItem('chessign.skin'), localStorage.getItem('chessign.palette')]")
+    custom(a)
+    check("Custom starts from the skin's own colour", ink(a) == "#FFC000")
+    a.page.fill("dialog.sheet input[type=text]", "1b6ef3"); a.page.keyboard.press("Tab")
+    colors = lambda: json.load(urllib.request.urlopen(URL + "/api/profile")).get("colors", {})
+    check("a hex colour is applied and uploaded", ink(a) == "#1B6EF3" and wait(lambda: colors() == {"glassmorphism.light": "#1B6EF3"}, 5))
+    a.page.fill("dialog.sheet input[type=text]", "blue"); a.page.keyboard.press("Tab")
+    check("anything else is refused", a.page.get_attribute("dialog.sheet input[type=text]", "aria-invalid") == "true" and ink(a) == "#1B6EF3")
+    w = a.page.locator(".hue").bounding_box()
+    a.page.mouse.move(w["x"] + w["width"] / 2, w["y"] + 8); a.page.mouse.down()
+    a.page.mouse.move(w["x"] + w["width"] - 8, w["y"] + w["height"] / 2, steps=5)
+    dragged = ink(a)
+    a.page.mouse.up()
+    check("dragging the ring changes the hue and keeps it", dragged != "#1B6EF3" and a.page.input_value("dialog.sheet input[type=text]") == dragged and wait(lambda: colors() == {"glassmorphism.light": dragged}, 5))
+    a.button("Done")
+    c.page.evaluate("dispatchEvent(new Event('online'))"); c.status("Synced"); time.sleep(.5)
+    custom(c)
+    check("the colour reaches the other device", wait(lambda: ink(c) == dragged, 5))
+    c.button("Reset")
+    check("Reset goes back to the skin's colour", wait(lambda: ink(c) == "#FFC000" and colors() == {}, 5))
+    c.button("Done")
+    for d in (a, c):
+        d.page.evaluate("([s, p]) => { for (const [k, v] of [['skin', s], ['palette', p]]) v === null ? localStorage.removeItem('chessign.' + k) : localStorage.setItem('chessign.' + k, v); }", before)
+        d.page.reload(); d.page.wait_for_selector("body:not([hidden])")
+    a.status("Synced"); c.status("Synced")
+
     # profile
     a.click("#settings")
     a.page.fill("dialog .profile input[type=text]", "Zoë"); a.page.press("dialog .profile input[type=text]", "Tab")

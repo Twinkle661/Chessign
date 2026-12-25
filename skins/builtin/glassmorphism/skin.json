@@ -12,5 +12,29 @@
   "default": {
     "light": "sun",
     "dark": "cobalt"
+  },
+  "custom": {
+    "light": {
+      "from": "sun",
+      "seed": "ink",
+      "colors": {
+        "ink": {},
+        "ringDark": { "l": [0.76, 0.85] },
+        "ringLight": { "l": [0.91, 0.93], "c": 0.7 },
+        "glass": { "veil": "#FFFFFF", "alpha": 0.52, "over": "ink", "text": "sub" },
+        "plate": { "plate": "bg", "over": "ink", "text": "text" }
+      }
+    },
+    "dark": {
+      "from": "cobalt",
+      "seed": "ink",
+      "colors": {
+        "ink": {},
+        "ringDark": { "l": [0.38, 0.47] },
+        "ringLight": { "l": [0.63, 0.67], "c": 0.75 },
+        "glass": { "veil": "#14151C", "alpha": 0.46, "over": "ink", "text": "sub" },
+        "plate": { "plate": "bg", "over": "ink", "text": "text" }
+      }
+    }
   }
 }

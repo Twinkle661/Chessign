@@ -1,8 +1,10 @@
 // What the dialogs look like. They return the user's choice; app.js acts on it.
 import { miniBoard } from "./board.js";
+import { parseHex } from "./color.js";
 import { button, buttons, dialog, el, when } from "./dom.js";
 import { isOver, parseUci, replay, sanLine, signature } from "./game.js";
 import { deviceName, setting } from "./local.js";
+import { picker } from "./picker.js";
 import * as profile from "./profile.js";
 import { SLOTS } from "./records.js";
 import * as skins from "./skins.js";
@@ -110,11 +112,54 @@ export function conflictDialog(name, local) {
   });
 }
 
+const SCHEMES = [["custom", "System"], ["custom-light", "Light"], ["custom-dark", "Dark"]];
+
+// The player's own colour for the current skin. Light and dark each keep one; both sync with the profile.
+export function colorDialog() {
+  return dialog("Your colour", (close) => {
+    const save = (hex) => {
+      const { [skins.colorKey()]: _, ...rest } = profile.get().colors || {};
+      return profile.update({ colors: hex ? { ...rest, [skins.colorKey()]: hex } : rest });
+    };
+    const wheel = picker(skins.color(), (hex) => { input.value = hex; valid(true); skins.preview(hex); }, save);
+    const note = el("p", { class: "note", hidden: true }, "Six digits, such as #1B6EF3");
+    const valid = (ok) => { note.hidden = ok; input.setAttribute("aria-invalid", String(!ok)); };
+    const input = el("input", { type: "text", value: skins.color(), maxLength: 7, spellcheck: false, autocapitalize: "characters", autocomplete: "off",
+      oninput: () => {
+        const hex = parseHex(input.value);
+        if (hex && input.value.replace("#", "").length === 6) { valid(true); wheel.set(hex); skins.preview(hex); }
+      },
+      onchange: () => {
+        const hex = parseHex(input.value);
+        valid(!!hex);
+        if (hex) { input.value = hex; wheel.set(hex); save(hex); }
+      } });
+    const show = () => { input.value = skins.color(); valid(true); wheel.set(skins.color()); };
+    return [
+      choice("scheme", SCHEMES, skins.current().custom, (v) => skins.choose(skins.current().skin.name, v).then(show)),
+      el("div", { class: "color" }, wheel.node, el("div", {},
+        el("label", { class: "field" }, el("span", { class: "label" }, "Hex"), input), note,
+        button("Reset", () => save(null).then(show)), button("Done", () => close(), "primary"))),
+    ];
+  }, "sheet");
+}
+
 // `on` holds what the buttons do: autosave(value), save(slot), load(slot), restore(), lowMemory().
 // Actions that may ask a question close this dialog first, since only one can be open.
 export function settingsDialog(records, backup, on) {
   return dialog("Settings", (close) => {
     const looks = el("div", { class: "looks" });
+    // Choosing a colour happens in a dialog of its own that leaves the board in view.
+    const customButton = () => {
+      const { skin, custom, palette } = skins.current();
+      const b = el("button", { type: "button", class: "btn", "aria-pressed": String(!!custom), onclick: async () => {
+        if (!custom) await skins.choose(skin.name, "custom");
+        close();
+        colorDialog();
+      } }, el("i", { class: "swatch" }), "Custom…");
+      b.firstChild.style.background = skins.color(skin, palette.scheme);
+      return b;
+    };
     const drawLooks = () => {
       const now = skins.current();
       looks.replaceChildren(
@@ -122,11 +167,12 @@ export function settingsDialog(records, backup, on) {
         field("Colours", el("div", { class: "palettes" },
           el("button", { type: "button", class: "btn", "aria-pressed": String(now.auto), onclick: () => skins.choose(now.skin.name, "").then(drawLooks) }, "System"),
           ...now.skin.palettes.map((p) => {
-            const b = el("button", { type: "button", class: "btn", "aria-pressed": String(!now.auto && now.palette.name === p.name), onclick: () => skins.choose(now.skin.name, p.name).then(drawLooks) },
+            const b = el("button", { type: "button", class: "btn", "aria-pressed": String(!now.auto && !now.custom && now.palette.name === p.name), onclick: () => skins.choose(now.skin.name, p.name).then(drawLooks) },
               el("i", { class: "swatch" }), p.label);
             b.firstChild.style.background = `linear-gradient(135deg, ${p.colors.boardLight} 50%, ${p.colors.boardDark} 50%)`;
             return b;
-          }))));
+          }),
+          now.skin.custom && customButton())));
     };
     drawLooks();
 

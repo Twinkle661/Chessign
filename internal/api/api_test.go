@@ -98,6 +98,9 @@ func TestPutProfile(t *testing.T) {
 		`{"name":"Ann","avatar":"https://example.com/a.png"}`:                                     400,
 		`{"name":"Ann","avatar":"data:image/svg+xml;base64,AAAA"}`:                                400,
 		`{"name":"` + strings.Repeat("n", maxName+1) + `"}`:                                       400,
+		`{"name":"Ann","colors":{"swiss.light":"#1B6EF3"},"updatedAt":"2026-01-01T00:00:00Z"}`:    200,
+		`{"name":"Ann","colors":{"swiss.light":"red;}"}}`:                                         400,
+		`{"name":"Ann","colors":{"swiss":"#1B6EF3"}}`:                                             400,
 	} {
 		if w := do(h, "PUT", "/api/profile", "application/json", body); w.Code != want {
 			t.Errorf("%.60s: %d %s, want %d", body, w.Code, w.Body, want)

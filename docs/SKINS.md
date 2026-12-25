@@ -45,6 +45,35 @@ Every palette needs: `bg`, `text`, `sub`, `accent`, `onAccent`, `boardLight`, `b
 
 In CSS each colour is a variable in kebab case: `boardLight` becomes `var(--board-light)`. An SVG used as a background cannot read these variables: ship one file per scheme and pick it with `:root[data-scheme=dark]`, as `skins/builtin/suprematism` does.
 
+### A colour of the player's choice
+
+With `custom` in `skin.json`, Settings offers **Custom…**, where the player picks one colour. The skin says how the rest follows, once for light and once for dark:
+
+```json
+"custom": {
+  "light": {
+    "from": "day",
+    "seed": "accent",
+    "colors": {
+      "accent": { "l": [0.25, 0.86] },
+      "onAccent": { "on": "accent" },
+      "hlLight": { "l": [0.85, 0.87], "c": 0.4 }
+    }
+  },
+  "dark": { "from": "dusk", "seed": "accent", "colors": { "accent": {} } }
+}
+```
+
+`from` is the palette to start with and `seed` the colour in it that the player replaces (`#RRGGBB`). `colors` lists what changes, worked out from top to bottom, so a rule can use the colours above it. It may add names of its own. The rules:
+
+- `{}`: the chosen colour as it is.
+- `{ "l": [min, max], "c": 0.4 }`: the same hue, with its lightness (OKLCH, 0 to 1) kept inside the range and its chroma multiplied by `c`. This is what keeps pieces visible on any colour.
+- `{ "on": "accent" }`: black or white, whichever reads better on that colour.
+- `{ "veil": "#FFFFFF", "alpha": 0.5, "over": "ink", "text": "sub" }`: a see-through layer, made denser than `alpha` only if `text` would not reach a contrast of 4.5 on it.
+- `{ "plate": "bg", "over": "ink", "text": "text" }`: the `plate` colour if `text` is hard to read on `over`, otherwise `transparent`.
+
+`--mark`, if there is one, colours the move dots and the selected square in place of `accent`.
+
 `pieces.json` has an entry for each of `k`, `q`, `r`, `b`, `n` and `p`: `vb` is the SVG view box, `d` the outline, and `line` an optional extra stroke, such as an eye. Fill comes from `pieceWhite` and `pieceBlack`; style the parts with `.piece .body` and `.piece .line`. See `skins/builtin/swiss/pieces.json`. SVG files in `pieces/` keep their own colours in every palette.
 
 `skin.css` loads after `web/static/css/base.css`. The variables at the top of that file (`--radius`, `--gap`, `--tray-pad` and so on) cover most changes. Best leave the page grid alone, so one layout works on every screen. The built-in Swiss, Suprematism and Glassmorphism skins do change it, to line things up with the board or to scale the page as one picture; a skin that does so has to be checked at every size: desktop, tablet both ways, phone both ways. The evaluation bar gets White's share as `--white`, so a skin may lay it sideways, as Glassmorphism does on phones. Never change the order of elements, and keep tap targets near 44px on touch screens. The page allows no outside resources: keep fonts and images in the skin's folder.

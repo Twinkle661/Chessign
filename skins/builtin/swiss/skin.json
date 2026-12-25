@@ -9,5 +9,29 @@
   "default": {
     "light": "paper",
     "dark": "ink"
+  },
+  "custom": {
+    "light": {
+      "from": "paper",
+      "seed": "accent",
+      "colors": {
+        "accent": { "l": [0.25, 0.86] },
+        "onAccent": { "on": "accent" },
+        "mark": { "l": [0.35, 0.62] },
+        "hlLight": { "l": [0.85, 0.87], "c": 0.4 },
+        "hlDark": { "l": [0.67, 0.71], "c": 0.75 }
+      }
+    },
+    "dark": {
+      "from": "ink",
+      "seed": "accent",
+      "colors": {
+        "accent": { "l": [0.5, 0.95] },
+        "onAccent": { "on": "accent" },
+        "mark": { "l": [0.62, 0.8] },
+        "hlLight": { "l": [0.78, 0.82], "c": 0.5 },
+        "hlDark": { "l": [0.55, 0.58], "c": 0.65 }
+      }
+    }
   }
 }

@@ -47,11 +47,12 @@ type Record struct {
 	Content
 }
 
-// Profile is the player's name and picture. The latest edit wins; there is nothing to merge.
+// Profile is the player's name, picture and own colours. The latest edit wins; there is nothing to merge.
 type Profile struct {
-	Name      string    `json:"name"`
-	Avatar    string    `json:"avatar"` // small image as a data: URL, or ""
-	UpdatedAt time.Time `json:"updatedAt"`
+	Name      string            `json:"name"`
+	Avatar    string            `json:"avatar"`           // small image as a data: URL, or ""
+	Colors    map[string]string `json:"colors,omitempty"` // "{skin}.{light or dark}" to "#RRGGBB"
+	UpdatedAt time.Time         `json:"updatedAt"`
 }
 
 type Store struct {

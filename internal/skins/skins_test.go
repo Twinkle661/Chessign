@@ -34,6 +34,9 @@ func TestExternalSkins(t *testing.T) {
 		"badset/palettes/a.json":   {Data: palette},
 		"badset/pieces.json":       {Data: []byte(`{"k":{"vb":"0 0 1 1","d":"M0 0"}}`)},
 		"broken/skin.json":         {Data: []byte("{")},
+		"badseed/skin.json":        {Data: []byte(`{"default":{"light":"a","dark":"a"},"custom":{"light":{"from":"a","seed":"nope","colors":{}},"dark":{"from":"a","seed":"accent","colors":{}}}}`)},
+		"badseed/skin.css":         {Data: []byte("")},
+		"badseed/palettes/a.json":  {Data: palette},
 		"nocolour/skin.json":       {Data: []byte(`{"default":{"light":"a","dark":"a"}}`)},
 		"nocolour/skin.css":        {Data: []byte("")},
 		"nocolour/palettes/a.json": {Data: []byte(`{"scheme":"light","colors":{"bg":"red"}}`)},
@@ -42,7 +45,7 @@ func TestExternalSkins(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.by["mine"] == nil || s.by["mine"].Pieces != "shapes" || s.by["badset"] != nil || s.by["broken"] != nil || s.by["nocolour"] != nil {
+	if s.by["mine"] == nil || s.by["mine"].Pieces != "shapes" || s.by["badset"] != nil || s.by["broken"] != nil || s.by["badseed"] != nil || s.by["nocolour"] != nil {
 		t.Fatalf("loaded %v", s.by)
 	}
 }

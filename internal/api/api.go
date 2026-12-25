@@ -24,6 +24,12 @@ const (
 	maxBody   = 1 << 20
 	maxAvatar = 200 << 10
 	maxName   = 40
+	maxColors = 200
+)
+
+var (
+	colorKey = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}\.(light|dark)$`)
+	hexColor = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
 )
 
 var avatarURL = regexp.MustCompile(`^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$`)
@@ -116,6 +122,16 @@ func (s *server) putProfile(w http.ResponseWriter, r *http.Request) {
 	if p.Avatar != "" && (len(p.Avatar) > maxAvatar || !avatarURL.MatchString(p.Avatar)) {
 		fail(w, http.StatusBadRequest, "the picture must be a small PNG, JPEG or WebP")
 		return
+	}
+	if len(p.Colors) > maxColors {
+		fail(w, http.StatusBadRequest, "too many colours")
+		return
+	}
+	for k, v := range p.Colors {
+		if !colorKey.MatchString(k) || !hexColor.MatchString(v) {
+			fail(w, http.StatusBadRequest, "colours must look like \"swiss.light\": \"#E3141E\"")
+			return
+		}
 	}
 	p, err := s.store.PutProfile(p)
 	if err != nil {

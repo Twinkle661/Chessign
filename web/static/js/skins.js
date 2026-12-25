@@ -1,12 +1,16 @@
-// Applies a skin (stylesheet and pieces) and one of its palettes (CSS variables).
+// Applies a skin (stylesheet and pieces) and one of its palettes (CSS variables), or a palette worked out from the player's own colour.
+import { derive } from "./color.js";
 import { setting } from "./local.js";
 
 const dark = matchMedia("(prefers-color-scheme: dark)");
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 let glyphs = {}, list = [], active, onApply = () => {};
+let own = {}; // the player's colours, by colorKey
 
 export const skins = () => list;
-export const current = () => active; // { skin, palette, auto }
+export const current = () => active; // { skin, palette, auto, custom }; custom is "", "custom", "custom-light" or "custom-dark"
+export const colorKey = () => `${active.skin.name}.${active.palette.scheme}`;
+export const color = (skin = active.skin, scheme = active.palette.scheme) => own[`${skin.name}.${scheme}`] || standard(skin, scheme);
 
 export async function init(callback) {
   onApply = callback;
@@ -36,24 +40,50 @@ export function choose(skin, palette) { // palette "" follows the system
   return apply();
 }
 
+// The player's colours changed, here or on another device.
+export function setColors(colors) {
+  own = colors || {};
+  if (active?.custom) return apply();
+}
+
+// Shows a colour without keeping it.
+export const preview = (hex) => paint(customPalette(active.skin, active.palette.scheme, hex));
+
+function standard(skin, scheme) {
+  const { from, seed } = skin.custom[scheme];
+  return skin.palettes.find((p) => p.name === from).colors[seed];
+}
+
+function customPalette(skin, scheme, hex) {
+  const { from, colors } = skin.custom[scheme];
+  return { name: "custom", label: "Custom", scheme, colors: derive(skin.palettes.find((p) => p.name === from).colors, colors, hex) };
+}
+
 async function apply() {
   const skin = list.find((s) => s.name === setting("skin")) || list[0];
   if (!skin) return;
-  const wanted = skin.palettes.find((p) => p.name === setting("palette"));
-  const palette = wanted || skin.palettes.find((p) => p.name === (dark.matches ? skin.default.dark : skin.default.light));
+  const name = setting("palette") || "", system = dark.matches ? "dark" : "light";
+  const custom = skin.custom && /^custom(-light|-dark)?$/.test(name) ? name : "";
+  const scheme = custom.split("-")[1] || system;
+  const wanted = skin.palettes.find((p) => p.name === name);
+  const palette = custom ? customPalette(skin, scheme, color(skin, scheme)) : wanted || skin.palettes.find((p) => p.name === skin.default[system]);
   const [shapes] = await Promise.all([
     skin.pieces === "shapes" ? fetch(`/skins/${skin.name}/pieces.json`).then((r) => r.json()).catch(() => null) : null,
     stylesheet(`/skins/${skin.name}/skin.css`),
   ]);
+  paint(palette);
+  document.documentElement.dataset.skin = skin.name;
+  active = { skin, palette, custom, auto: !custom && !wanted, shapes };
+  onApply();
+}
+
+function paint(palette) {
   const root = document.documentElement;
   root.removeAttribute("style");
   for (const [k, v] of Object.entries(palette.colors)) root.style.setProperty("--" + kebab(k), v);
   root.style.colorScheme = palette.scheme;
   root.dataset.scheme = palette.scheme;
-  root.dataset.skin = skin.name;
   document.querySelector("meta[name=theme-color]").content = palette.colors.bg;
-  active = { skin, palette, auto: !wanted, shapes };
-  onApply();
 }
 
 function stylesheet(href) {

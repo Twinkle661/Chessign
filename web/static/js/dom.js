@@ -26,11 +26,12 @@ export function toast(text, action) {
 // Opens the dialog and resolves with the value given to close(), or undefined when dismissed.
 // `build(close)` returns the content; a second dialog waits until the first is closed.
 let line = Promise.resolve();
-export function dialog(title, build) {
+export function dialog(title, build, cls = "") {
   const show = () => new Promise((resolve) => {
     const d = $("dialog");
     let value;
     const close = (v) => { value = v; d.close(); };
+    d.className = cls;
     const heading = el("h2", { tabIndex: -1 }, title);
     d.replaceChildren(heading, ...[build(close)].flat().filter(Boolean));
     d.onclose = () => resolve(value);

@@ -363,6 +363,7 @@ function renderDetails(g, ply, e, white) {
 }
 
 function renderProfile() {
+  skins.setColors(profile.get().colors);
   $("player-name").textContent = profile.name();
   $("player-avatar").replaceChildren(profile.avatar(profile.name(), profile.get().avatar));
 }

@@ -25,6 +25,7 @@ var commonColors = []string{
 var (
 	validName  = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 	validColor = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9]*$`)
+	hexColor   = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
 )
 
 type Palette struct {
@@ -40,6 +41,7 @@ type Skin struct {
 	Order    int       `json:"order"`
 	Required []string  `json:"required,omitempty"`
 	Default  Defaults  `json:"default"`
+	Custom   *Custom   `json:"custom,omitempty"`
 	Pieces   string    `json:"pieces"` // "" for the default set, "shapes" for pieces.json, "images" for pieces/*.svg
 	Palettes []Palette `json:"palettes"`
 
@@ -50,6 +52,19 @@ type Skin struct {
 type Defaults struct {
 	Light string `json:"light"`
 	Dark  string `json:"dark"`
+}
+
+// Custom says how the browser works out a palette from one colour of the player's choice.
+type Custom struct {
+	Light Recipe `json:"light"`
+	Dark  Recipe `json:"dark"`
+}
+
+// Recipe starts from a palette and replaces some of its colours. The rules are read in order by web/static/js/color.js.
+type Recipe struct {
+	From   string          `json:"from"` // palette
+	Seed   string          `json:"seed"` // the colour in it that the player's own replaces
+	Colors json.RawMessage `json:"colors"`
 }
 
 type Set struct {
@@ -165,7 +180,39 @@ func load(src fs.FS, name string) (*Skin, error) {
 			return nil, fmt.Errorf("default palette %q does not exist", d)
 		}
 	}
+	if sk.Custom != nil {
+		for scheme, r := range map[string]Recipe{"light": sk.Custom.Light, "dark": sk.Custom.Dark} {
+			if err := checkRecipe(sk, scheme, r); err != nil {
+				return nil, fmt.Errorf("custom.%s: %w", scheme, err)
+			}
+		}
+	}
 	return sk, nil
+}
+
+func checkRecipe(sk *Skin, scheme string, r Recipe) error {
+	for _, p := range sk.Palettes {
+		if p.Name != r.From {
+			continue
+		}
+		if p.Scheme != scheme {
+			return fmt.Errorf("palette %q is not %s", r.From, scheme)
+		}
+		if !hexColor.MatchString(p.Colors[r.Seed]) {
+			return fmt.Errorf("seed %q must be a colour like #RRGGBB in palette %q", r.Seed, r.From)
+		}
+		var rules map[string]map[string]any
+		if err := json.Unmarshal(r.Colors, &rules); err != nil {
+			return fmt.Errorf("colors: %w", err)
+		}
+		for c := range rules {
+			if !validColor.MatchString(c) {
+				return fmt.Errorf("bad colour name %q", c)
+			}
+		}
+		return nil
+	}
+	return fmt.Errorf("palette %q does not exist", r.From)
 }
 
 // ownPieces finds a skin's own set. Shapes take their colours from the palette; images keep their own.

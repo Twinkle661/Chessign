@@ -202,6 +202,7 @@ skins/
 - 每个配色必须提供公共颜色：背景、文字、次要文字、强调色、棋盘深浅格、高亮、棋子明暗、五种评级色。皮肤可在 `skin.json` 中声明额外的必填颜色，例如 neumorphism 的明暗阴影色。
 - 每个配色标记为 `light` 或 `dark`。皮肤可指定一对默认配色，用于跟随系统深浅色。
 - 皮肤不能改变元素顺序，一般也不改布局。内置的 swiss、suprematism 和 glassmorphism 是例外：swiss 要让右栏的分割线对齐棋盘格，suprematism 要让整个画面按棋盘等比缩放，glassmorphism 要让棋盘和面板等高、留白按格计算，因此自带各尺寸的布局，改动后每种尺寸都要检查。
+- 自选颜色：皮肤在 `skin.json` 的 `custom` 里写明怎样由一个颜色推算出整套配色，程序只执行规则，不认识具体皮肤。浅色和深色各存一个颜色，随用户名和头像同步；当前用哪套皮肤和配色仍由每台设备各自记住。目前 swiss 和 glassmorphism 支持。
 - 内置皮肤打包在程序里；挂载 `/skins` 可新增外挂皮肤。格式错误或与已有皮肤重名的，跳过并写日志，不影响启动。
 - v1 内置：
   1. **neumorphism**：Graphite、Mist、Night 三个配色，来自旧版
@@ -225,7 +226,7 @@ skins/
 |---|---|---|
 | GET | `/api/records` | 返回四份记录 |
 | PUT | `/api/records/{current,1,2,3}` | 带 `baseRev` 写入；成功返回新 `rev` |
-| GET、PUT | `/api/profile` | 用户名和头像，以最后修改的为准 |
+| GET、PUT | `/api/profile` | 用户名、头像和自选颜色，以最后修改的为准 |
 | GET | `/api/skins` | 皮肤与配色列表 |
 | GET | `/reauth` | 跳转到 `/` |
 | GET | `/healthz` | 健康检查 |
@@ -237,7 +238,7 @@ skins/
 
 ### 存储
 
-- 对局存在 `/data/state.json`，用户名和头像存在 `/data/profile.json`。写入时先写临时文件、落盘，再改名替换。
+- 对局存在 `/data/state.json`，用户名、头像和自选颜色存在 `/data/profile.json`。写入时先写临时文件、落盘，再改名替换。
 - 写操作在进程内串行执行。
 - 启动时文件损坏则报错退出，不自动清空。
 

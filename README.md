@@ -15,7 +15,7 @@ On a phone, in the Neumorphism, Swiss, Suprematism and Glassmorphism skins:
 - **Works offline.** Stockfish runs in the browser. Install the page as an app and it plays without a server.
 - **Follows you.** The current game and three save slots sync between devices. If two devices changed the same game, you see both boards and choose.
 - **Honest ratings.** The opponent plays at the level you set (0 to 20). A second engine at full strength rates every move at a fixed depth.
-- **Skins with palettes.** Neumorphism, Swiss, Suprematism and Glassmorphism are built in; [add your own](docs/SKINS.md) without touching the code.
+- **Skins with palettes.** Neumorphism, Swiss, Suprematism and Glassmorphism are built in; [add your own](docs/SKINS.md) without touching the code. In Swiss and Glassmorphism you can pick your own colour; it syncs.
 - **Copy** puts the position, engine lines and flagged moves on the clipboard, ready for a chat assistant.
 - **MCP** endpoint with two read-only tools (a prototype).
 
@@ -33,7 +33,7 @@ Then open port 8080 through **HTTPS** (a tunnel or reverse proxy). Browsers allo
 | Variable | Default in the image | |
 | --- | --- | --- |
 | `PORT` | `8080` | |
-| `DATA_DIR` | `/data` | games in `state.json`, name and picture in `profile.json` |
+| `DATA_DIR` | `/data` | games in `state.json`; name, picture and own colours in `profile.json` |
 | `SKINS_DIR` | `/skins` | your own skins |
 | `STOCKFISH_PATH` | `/usr/games/stockfish` | used by MCP only |
 
