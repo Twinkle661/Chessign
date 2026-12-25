@@ -1,0 +1,30 @@
+{
+  "label": "Sun",
+  "scheme": "light",
+  "colors": {
+    "bg": "#EFF1F3",
+    "text": "#0E0F12",
+    "sub": "#50545C",
+    "accent": "#0E0F12",
+    "onAccent": "#FFFFFF",
+    "boardLight": "#F6F7F9",
+    "boardDark": "#CDD2DB",
+    "ringLight": "#FFDC78",
+    "ringDark": "#FFCA29",
+    "hlLight": "#F6F7F9",
+    "hlDark": "#CDD2DB",
+    "coordLight": "#50545C",
+    "coordDark": "#50545C",
+    "pieceWhite": "#FFFFFF",
+    "pieceBlack": "#0E0F12",
+    "pieceEdge": "#0E0F12",
+    "ink": "#FFC000",
+    "glass": "rgba(255,255,255,.52)",
+    "edge": "rgba(255,255,255,.95)",
+    "best": "#1E9E4A",
+    "good": "#86BD62",
+    "inaccuracy": "#DFA000",
+    "mistake": "#EF7A1A",
+    "blunder": "#D8232E"
+  }
+}

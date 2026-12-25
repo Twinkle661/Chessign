@@ -1,17 +1,148 @@
-/* Translucent panels over a soft backdrop. The board itself stays opaque. */
-:root { --radius: 22px; --radius-btn: 14px; --radius-board: 14px; }
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--backdrop), var(--bg); }
-body { background: var(--bg); }
-.tray, .card { background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: 0 12px 34px var(--glass-shadow); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); }
-.btn { background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
-.btn.primary { background: var(--accent); box-shadow: none; }
-.btn:not(:disabled):active { scale: .97; }
-.stepper .btn { width: 36px; min-height: 36px; position: relative; }
-.stepper .btn::before { content: ""; position: absolute; inset: -4px; }
-.avatar { background: var(--glass); color: var(--text); box-shadow: inset 0 0 0 1px var(--glass-edge); }
-.choice { background: var(--glass); border-color: var(--glass-edge); }
-.switch input::after { background: #fff; }
-dialog { background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--glass-edge); box-shadow: 0 24px 70px var(--glass-shadow); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
-.promotion .btn { background: var(--board-dark); }
-.piece { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25)); }
-.piece.white path { stroke: rgba(15, 30, 38, .5); stroke-width: 14; paint-order: stroke; }
+/* A Swiss poster behind glass. Rings in --ink spread from a corner of the board: sharp on the bare page,
+   soft under the squares, dissolved under the pane. Everything is measured in squares (--u). */
+@font-face { font-family: "Inter Tight"; src: url(font.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --font: "Inter Tight", Helvetica, Arial, "PingFang SC", "Noto Sans SC", sans-serif; --mono: var(--font);
+  --radius: 0px; --radius-btn: 0px; --radius-board: 0px; --tray-pad: 0px;
+  --line: color-mix(in srgb, var(--text) 26%, transparent);
+}
+body { font-weight: 500; letter-spacing: -.005em; overflow-x: clip; }
+.app { --u: calc(var(--board) / 8); position: relative; isolation: isolate; overflow: clip; gap: 0; }
+
+/* ---------- rings ---------- */
+.tray { position: relative; }
+.tray::before { content: ""; position: absolute; z-index: -2; left: calc(100% - 7.5 * var(--u)); top: calc(100% - 7.5 * var(--u)); width: calc(15 * var(--u)); height: calc(15 * var(--u)); pointer-events: none; background: var(--rings); }
+/* The board has two grades of frost: a blur of .12 of a square on light squares and .09 on dark ones. The rings are
+   drawn already blurred, as stops along a Gaussian edge, so nothing is filtered while you play. */
+.tray {
+  --rings: radial-gradient(circle, transparent calc(1 * var(--u)), var(--ink) calc(1 * var(--u) + .5px) calc(1.25 * var(--u)), transparent calc(1.25 * var(--u) + .5px) calc(1.75 * var(--u)), var(--ink) calc(1.75 * var(--u) + .5px) calc(2.25 * var(--u)), transparent calc(2.25 * var(--u) + .5px) calc(3 * var(--u)), var(--ink) calc(3 * var(--u) + .5px) calc(4 * var(--u)), transparent calc(4 * var(--u) + .5px) calc(5 * var(--u)), var(--ink) calc(5 * var(--u) + .5px) calc(7 * var(--u)), transparent calc(7 * var(--u) + .5px));
+  --soft-light: radial-gradient(circle at 100% 100%, rgb(0 0 0 / .00) calc(0.69 * var(--u)), rgb(0 0 0 / .03) calc(0.78 * var(--u)), rgb(0 0 0 / .12) calc(0.86 * var(--u)), rgb(0 0 0 / .28) calc(0.93 * var(--u)), rgb(0 0 0 / .30) calc(0.94 * var(--u)), rgb(0 0 0 / .48) calc(1.0 * var(--u)), rgb(0 0 0 / .57) calc(1.03 * var(--u)), rgb(0 0 0 / .65) calc(1.07 * var(--u)), rgb(0 0 0 / .70) calc(1.11 * var(--u)), rgb(0 0 0 / .70) calc(1.12 * var(--u)), rgb(0 0 0 / .70) calc(1.14 * var(--u)), rgb(0 0 0 / .65) calc(1.18 * var(--u)), rgb(0 0 0 / .57) calc(1.22 * var(--u)), rgb(0 0 0 / .48) calc(1.25 * var(--u)), rgb(0 0 0 / .30) calc(1.31 * var(--u)), rgb(0 0 0 / .28) calc(1.32 * var(--u)), rgb(0 0 0 / .12) calc(1.39 * var(--u)), rgb(0 0 0 / .06) calc(1.44 * var(--u)), rgb(0 0 0 / .04) calc(1.47 * var(--u)), rgb(0 0 0 / .04) calc(1.53 * var(--u)), rgb(0 0 0 / .06) calc(1.56 * var(--u)), rgb(0 0 0 / .12) calc(1.61 * var(--u)), rgb(0 0 0 / .28) calc(1.68 * var(--u)), rgb(0 0 0 / .50) calc(1.75 * var(--u)), rgb(0 0 0 / .72) calc(1.82 * var(--u)), rgb(0 0 0 / .88) calc(1.89 * var(--u)), rgb(0 0 0 / .94) calc(1.94 * var(--u)), rgb(0 0 0 / .96) calc(1.97 * var(--u)), rgb(0 0 0 / .96) calc(2.0 * var(--u)), rgb(0 0 0 / .96) calc(2.03 * var(--u)), rgb(0 0 0 / .94) calc(2.06 * var(--u)), rgb(0 0 0 / .88) calc(2.11 * var(--u)), rgb(0 0 0 / .72) calc(2.18 * var(--u)), rgb(0 0 0 / .50) calc(2.25 * var(--u)), rgb(0 0 0 / .28) calc(2.32 * var(--u)), rgb(0 0 0 / .12) calc(2.39 * var(--u)), rgb(0 0 0 / .03) calc(2.47 * var(--u)), rgb(0 0 0 / .01) calc(2.56 * var(--u)), rgb(0 0 0 / .01) calc(2.69 * var(--u)), rgb(0 0 0 / .03) calc(2.78 * var(--u)), rgb(0 0 0 / .12) calc(2.86 * var(--u)), rgb(0 0 0 / .28) calc(2.93 * var(--u)), rgb(0 0 0 / .50) calc(3.0 * var(--u)), rgb(0 0 0 / .72) calc(3.07 * var(--u)), rgb(0 0 0 / .88) calc(3.14 * var(--u)), rgb(0 0 0 / .97) calc(3.22 * var(--u)), rgb(0 0 0 / 1.00) calc(3.31 * var(--u)), rgb(0 0 0 / 1.00) calc(3.5 * var(--u)), rgb(0 0 0 / 1.00) calc(3.69 * var(--u)), rgb(0 0 0 / .97) calc(3.78 * var(--u)), rgb(0 0 0 / .88) calc(3.86 * var(--u)), rgb(0 0 0 / .72) calc(3.93 * var(--u)), rgb(0 0 0 / .50) calc(4.0 * var(--u)), rgb(0 0 0 / .28) calc(4.07 * var(--u)), rgb(0 0 0 / .12) calc(4.14 * var(--u)), rgb(0 0 0 / .03) calc(4.22 * var(--u)), rgb(0 0 0 / .00) calc(4.31 * var(--u)), rgb(0 0 0 / .00) calc(4.69 * var(--u)), rgb(0 0 0 / .03) calc(4.78 * var(--u)), rgb(0 0 0 / .12) calc(4.86 * var(--u)), rgb(0 0 0 / .28) calc(4.93 * var(--u)), rgb(0 0 0 / .50) calc(5.0 * var(--u)), rgb(0 0 0 / .72) calc(5.07 * var(--u)), rgb(0 0 0 / .88) calc(5.14 * var(--u)), rgb(0 0 0 / .97) calc(5.22 * var(--u)), rgb(0 0 0 / 1.00) calc(5.31 * var(--u)), rgb(0 0 0 / 1.00) calc(6.0 * var(--u)), rgb(0 0 0 / 1.00) calc(6.69 * var(--u)), rgb(0 0 0 / .97) calc(6.78 * var(--u)), rgb(0 0 0 / .88) calc(6.86 * var(--u)), rgb(0 0 0 / .72) calc(6.93 * var(--u)), rgb(0 0 0 / .50) calc(7.0 * var(--u)), rgb(0 0 0 / .28) calc(7.07 * var(--u)), rgb(0 0 0 / .12) calc(7.14 * var(--u)), rgb(0 0 0 / .03) calc(7.22 * var(--u)), rgb(0 0 0 / .00) calc(7.31 * var(--u)));
+  --soft-dark: radial-gradient(circle at 100% 100%, rgb(0 0 0 / .01) calc(0.77 * var(--u)), rgb(0 0 0 / .04) calc(0.84 * var(--u)), rgb(0 0 0 / .11) calc(0.89 * var(--u)), rgb(0 0 0 / .29) calc(0.95 * var(--u)), rgb(0 0 0 / .50) calc(1.0 * var(--u)), rgb(0 0 0 / .58) calc(1.02 * var(--u)), rgb(0 0 0 / .70) calc(1.05 * var(--u)), rgb(0 0 0 / .80) calc(1.09 * var(--u)), rgb(0 0 0 / .83) calc(1.11 * var(--u)), rgb(0 0 0 / .83) calc(1.12 * var(--u)), rgb(0 0 0 / .83) calc(1.14 * var(--u)), rgb(0 0 0 / .80) calc(1.16 * var(--u)), rgb(0 0 0 / .70) calc(1.2 * var(--u)), rgb(0 0 0 / .58) calc(1.23 * var(--u)), rgb(0 0 0 / .50) calc(1.25 * var(--u)), rgb(0 0 0 / .29) calc(1.3 * var(--u)), rgb(0 0 0 / .11) calc(1.36 * var(--u)), rgb(0 0 0 / .04) calc(1.41 * var(--u)), rgb(0 0 0 / .01) calc(1.48 * var(--u)), rgb(0 0 0 / .01) calc(1.52 * var(--u)), rgb(0 0 0 / .04) calc(1.59 * var(--u)), rgb(0 0 0 / .11) calc(1.64 * var(--u)), rgb(0 0 0 / .29) calc(1.7 * var(--u)), rgb(0 0 0 / .50) calc(1.75 * var(--u)), rgb(0 0 0 / .71) calc(1.8 * var(--u)), rgb(0 0 0 / .89) calc(1.86 * var(--u)), rgb(0 0 0 / .96) calc(1.91 * var(--u)), rgb(0 0 0 / .99) calc(1.98 * var(--u)), rgb(0 0 0 / .99) calc(2.0 * var(--u)), rgb(0 0 0 / .99) calc(2.02 * var(--u)), rgb(0 0 0 / .96) calc(2.09 * var(--u)), rgb(0 0 0 / .89) calc(2.14 * var(--u)), rgb(0 0 0 / .71) calc(2.2 * var(--u)), rgb(0 0 0 / .50) calc(2.25 * var(--u)), rgb(0 0 0 / .29) calc(2.3 * var(--u)), rgb(0 0 0 / .11) calc(2.36 * var(--u)), rgb(0 0 0 / .04) calc(2.41 * var(--u)), rgb(0 0 0 / .01) calc(2.48 * var(--u)), rgb(0 0 0 / .01) calc(2.77 * var(--u)), rgb(0 0 0 / .04) calc(2.84 * var(--u)), rgb(0 0 0 / .11) calc(2.89 * var(--u)), rgb(0 0 0 / .29) calc(2.95 * var(--u)), rgb(0 0 0 / .50) calc(3.0 * var(--u)), rgb(0 0 0 / .71) calc(3.05 * var(--u)), rgb(0 0 0 / .89) calc(3.11 * var(--u)), rgb(0 0 0 / .96) calc(3.16 * var(--u)), rgb(0 0 0 / .99) calc(3.23 * var(--u)), rgb(0 0 0 / 1.00) calc(3.5 * var(--u)), rgb(0 0 0 / .99) calc(3.77 * var(--u)), rgb(0 0 0 / .96) calc(3.84 * var(--u)), rgb(0 0 0 / .89) calc(3.89 * var(--u)), rgb(0 0 0 / .71) calc(3.95 * var(--u)), rgb(0 0 0 / .50) calc(4.0 * var(--u)), rgb(0 0 0 / .29) calc(4.05 * var(--u)), rgb(0 0 0 / .11) calc(4.11 * var(--u)), rgb(0 0 0 / .04) calc(4.16 * var(--u)), rgb(0 0 0 / .01) calc(4.23 * var(--u)), rgb(0 0 0 / .01) calc(4.77 * var(--u)), rgb(0 0 0 / .04) calc(4.84 * var(--u)), rgb(0 0 0 / .11) calc(4.89 * var(--u)), rgb(0 0 0 / .29) calc(4.95 * var(--u)), rgb(0 0 0 / .50) calc(5.0 * var(--u)), rgb(0 0 0 / .71) calc(5.05 * var(--u)), rgb(0 0 0 / .89) calc(5.11 * var(--u)), rgb(0 0 0 / .96) calc(5.16 * var(--u)), rgb(0 0 0 / .99) calc(5.23 * var(--u)), rgb(0 0 0 / 1.00) calc(6.0 * var(--u)), rgb(0 0 0 / .99) calc(6.77 * var(--u)), rgb(0 0 0 / .96) calc(6.84 * var(--u)), rgb(0 0 0 / .89) calc(6.89 * var(--u)), rgb(0 0 0 / .71) calc(6.95 * var(--u)), rgb(0 0 0 / .50) calc(7.0 * var(--u)), rgb(0 0 0 / .29) calc(7.05 * var(--u)), rgb(0 0 0 / .11) calc(7.11 * var(--u)), rgb(0 0 0 / .04) calc(7.16 * var(--u)), rgb(0 0 0 / .01) calc(7.23 * var(--u)));
+}
+#board { position: relative; background: repeating-conic-gradient(var(--board-dark) 0 25%, var(--board-light) 0 50%) 0 0 / 25% 25%; }
+#board::before, #board::after { content: ""; position: absolute; inset: 0; pointer-events: none; -webkit-mask-composite: source-in; mask-composite: intersect; }
+#board::before { background: var(--ring-light); -webkit-mask-image: repeating-conic-gradient(#0000 0 25%, #000 0 50%), var(--soft-light); mask-image: repeating-conic-gradient(#0000 0 25%, #000 0 50%), var(--soft-light); }
+#board::after { background: var(--ring-dark); -webkit-mask-image: repeating-conic-gradient(#000 0 25%, #0000 0 50%), var(--soft-dark); mask-image: repeating-conic-gradient(#000 0 25%, #0000 0 50%), var(--soft-dark); }
+#board::before, #board::after { -webkit-mask-size: 25% 25%, 100% 100%; mask-size: 25% 25%, 100% 100%; }
+#board .sq { z-index: 1; background: none; }
+
+/* ---------- board ---------- */
+.sq { grid-template: 100% / 100%; }
+.sq.hl { box-shadow: inset 0 0 0 max(3px, .045 * var(--u, 60px)) var(--text); }
+#board .sq.sel { box-shadow: inset 0 0 0 max(3px, .045 * var(--u)) var(--text); background: color-mix(in srgb, var(--text) 18%, transparent); }
+.sq.move::after { width: 22%; height: 22%; background: var(--text); opacity: .8; }
+.sq.take::after { border-color: var(--text); opacity: .8; }
+.sq:focus-visible { outline-color: var(--text); }
+.piece { width: 68%; height: 68%; }
+.piece path { stroke: var(--piece-edge); stroke-width: 14; paint-order: stroke; }
+:root[data-scheme=light] .piece.black path { stroke: none; }
+:root[data-scheme=dark] .piece.white path { stroke: #0C0D10; }
+.rank { top: 5px; left: 5px; } .file { right: 5px; bottom: 5px; }
+.badge { z-index: 2; top: 0; right: 0; }
+.badge, .dot, .mv, .swatch, .choice span, .avatar { border-radius: 0; }
+.bar { position: absolute; z-index: 1; border-radius: 0; }
+:root[data-scheme=dark] .bar { box-shadow: 0 0 0 1px rgba(255, 255, 255, .4); }
+
+/* ---------- pane and its contents ---------- */
+.app::after { content: ""; z-index: -1; background: var(--glass); box-shadow: inset 1px 1px 0 var(--edge); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); pointer-events: none; }
+.head { gap: 0; min-height: 0; }
+.head h1 { font-size: 21px; font-weight: 600; letter-spacing: -.035em; }
+.head .btn { justify-content: flex-end; }
+.status, .btn, .switch, .who-name span, .turn, .eval, #lines, .moves { font-size: 15px; }
+.who { min-height: 0; gap: 0; }
+/* Initials are left out here; a picture is shown when there is one. */
+.who .avatar { display: none; }
+.who .avatar:has(img) { display: block; margin-right: 10px; }
+.stepper { gap: 0; margin-right: -14px; }
+.stepper output { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.btn { background: none; font-weight: 600; }
+
+.side { gap: 0; }
+.side > * { flex: none; }
+.actions { gap: 0; }
+.actions .btn { flex: 1 1 0; height: 48px; padding: 0; justify-content: flex-start; }
+.actions .btn.icon { flex: 0 0 13%; width: auto; }
+.actions .btn.primary { flex: 1 0 100%; height: 60px; padding: 0 16px; background: var(--accent); font-size: 19px; letter-spacing: -.02em; }
+.side > .switch { min-height: 50px; border-bottom: 1px solid var(--line); }
+.switch input { border-radius: 0; background: color-mix(in srgb, var(--text) 24%, transparent); }
+.switch input::after { border-radius: 0; background: #fff; }
+.card { padding: 12px 0; }
+.eval b { flex: 1 0 100%; margin-left: -.05em; font: 600 60px/.95 var(--font); letter-spacing: -.055em; }
+.eval b, #lines, .moves { font-variant-numeric: tabular-nums; }
+#lines { margin-top: 10px; }
+#history { border-top: 1px solid var(--line); }
+.legend { font-size: 13px; }
+.moves { display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 0; }
+.moves > .note { grid-column: 1 / -1; }
+.mv { justify-self: start; padding: 0 6px 0 0; }
+.mv.now { margin-left: -6px; padding-left: 6px; }
+
+/* ---------- dialogs ---------- */
+dialog { border: 1px solid var(--line); }
+dialog h2 { font-size: 26px; font-weight: 600; letter-spacing: -.035em; }
+dialog .btn:not(.primary) { box-shadow: inset 0 0 0 1px var(--line); }
+.choice { gap: 0; padding: 0; }
+.toast .btn { background: var(--bg); }
+
+/* ---------- one column: the pane lies across the page, below an open strip of rings ---------- */
+@media not ((min-width: 640px) and (min-aspect-ratio: 11/10)) {
+  .app { --board: min(100vw - 32px, 100dvh - 270px); min-height: 100dvh; grid-template: "head" 52px "opp" 48px "board" auto "you" 53px "side" 1fr / var(--board); padding-block: env(safe-area-inset-top) 0; }
+  /* two rings are enough at this size */
+  .tray {
+    --rings: radial-gradient(circle, transparent calc(3 * var(--u)), var(--ink) calc(3 * var(--u) + .5px) calc(4 * var(--u)), transparent calc(4 * var(--u) + .5px) calc(5 * var(--u)), var(--ink) calc(5 * var(--u) + .5px) calc(7 * var(--u)), transparent calc(7 * var(--u) + .5px));
+    --soft-light: radial-gradient(circle at 100% 100%, rgb(0 0 0 / .00) calc(2.69 * var(--u)), rgb(0 0 0 / .03) calc(2.78 * var(--u)), rgb(0 0 0 / .12) calc(2.86 * var(--u)), rgb(0 0 0 / .28) calc(2.93 * var(--u)), rgb(0 0 0 / .50) calc(3.0 * var(--u)), rgb(0 0 0 / .72) calc(3.07 * var(--u)), rgb(0 0 0 / .88) calc(3.14 * var(--u)), rgb(0 0 0 / .97) calc(3.22 * var(--u)), rgb(0 0 0 / 1.00) calc(3.31 * var(--u)), rgb(0 0 0 / 1.00) calc(3.5 * var(--u)), rgb(0 0 0 / 1.00) calc(3.69 * var(--u)), rgb(0 0 0 / .97) calc(3.78 * var(--u)), rgb(0 0 0 / .88) calc(3.86 * var(--u)), rgb(0 0 0 / .72) calc(3.93 * var(--u)), rgb(0 0 0 / .50) calc(4.0 * var(--u)), rgb(0 0 0 / .28) calc(4.07 * var(--u)), rgb(0 0 0 / .12) calc(4.14 * var(--u)), rgb(0 0 0 / .03) calc(4.22 * var(--u)), rgb(0 0 0 / .00) calc(4.31 * var(--u)), rgb(0 0 0 / .00) calc(4.69 * var(--u)), rgb(0 0 0 / .03) calc(4.78 * var(--u)), rgb(0 0 0 / .12) calc(4.86 * var(--u)), rgb(0 0 0 / .28) calc(4.93 * var(--u)), rgb(0 0 0 / .50) calc(5.0 * var(--u)), rgb(0 0 0 / .72) calc(5.07 * var(--u)), rgb(0 0 0 / .88) calc(5.14 * var(--u)), rgb(0 0 0 / .97) calc(5.22 * var(--u)), rgb(0 0 0 / 1.00) calc(5.31 * var(--u)), rgb(0 0 0 / 1.00) calc(6.0 * var(--u)), rgb(0 0 0 / 1.00) calc(6.69 * var(--u)), rgb(0 0 0 / .97) calc(6.78 * var(--u)), rgb(0 0 0 / .88) calc(6.86 * var(--u)), rgb(0 0 0 / .72) calc(6.93 * var(--u)), rgb(0 0 0 / .50) calc(7.0 * var(--u)), rgb(0 0 0 / .28) calc(7.07 * var(--u)), rgb(0 0 0 / .12) calc(7.14 * var(--u)), rgb(0 0 0 / .03) calc(7.22 * var(--u)), rgb(0 0 0 / .00) calc(7.31 * var(--u)));
+    --soft-dark: radial-gradient(circle at 100% 100%, rgb(0 0 0 / .01) calc(2.77 * var(--u)), rgb(0 0 0 / .04) calc(2.84 * var(--u)), rgb(0 0 0 / .11) calc(2.89 * var(--u)), rgb(0 0 0 / .29) calc(2.95 * var(--u)), rgb(0 0 0 / .50) calc(3.0 * var(--u)), rgb(0 0 0 / .71) calc(3.05 * var(--u)), rgb(0 0 0 / .89) calc(3.11 * var(--u)), rgb(0 0 0 / .96) calc(3.16 * var(--u)), rgb(0 0 0 / .99) calc(3.23 * var(--u)), rgb(0 0 0 / 1.00) calc(3.5 * var(--u)), rgb(0 0 0 / .99) calc(3.77 * var(--u)), rgb(0 0 0 / .96) calc(3.84 * var(--u)), rgb(0 0 0 / .89) calc(3.89 * var(--u)), rgb(0 0 0 / .71) calc(3.95 * var(--u)), rgb(0 0 0 / .50) calc(4.0 * var(--u)), rgb(0 0 0 / .29) calc(4.05 * var(--u)), rgb(0 0 0 / .11) calc(4.11 * var(--u)), rgb(0 0 0 / .04) calc(4.16 * var(--u)), rgb(0 0 0 / .01) calc(4.23 * var(--u)), rgb(0 0 0 / .01) calc(4.77 * var(--u)), rgb(0 0 0 / .04) calc(4.84 * var(--u)), rgb(0 0 0 / .11) calc(4.89 * var(--u)), rgb(0 0 0 / .29) calc(4.95 * var(--u)), rgb(0 0 0 / .50) calc(5.0 * var(--u)), rgb(0 0 0 / .71) calc(5.05 * var(--u)), rgb(0 0 0 / .89) calc(5.11 * var(--u)), rgb(0 0 0 / .96) calc(5.16 * var(--u)), rgb(0 0 0 / .99) calc(5.23 * var(--u)), rgb(0 0 0 / 1.00) calc(6.0 * var(--u)), rgb(0 0 0 / .99) calc(6.77 * var(--u)), rgb(0 0 0 / .96) calc(6.84 * var(--u)), rgb(0 0 0 / .89) calc(6.89 * var(--u)), rgb(0 0 0 / .71) calc(6.95 * var(--u)), rgb(0 0 0 / .50) calc(7.0 * var(--u)), rgb(0 0 0 / .29) calc(7.05 * var(--u)), rgb(0 0 0 / .11) calc(7.11 * var(--u)), rgb(0 0 0 / .04) calc(7.16 * var(--u)), rgb(0 0 0 / .01) calc(7.23 * var(--u)));
+  }
+  .bar { left: 0; right: 0; top: 100%; width: auto; height: 5px; flex-direction: row; justify-content: flex-start; }
+  .bar.flipped { justify-content: flex-end; }
+  #player { padding-top: 5px; }
+  #player .who-name span, .turn { color: var(--text); }
+  .side { padding: 58px 0 calc(16px + env(safe-area-inset-bottom)); }
+  .app::after { grid-area: side; margin: 58px calc(50% - 50vw) 0; }
+}
+
+/* ---------- two columns: board and pane side by side at the same height ---------- */
+@media (min-width: 640px) and (min-aspect-ratio: 11/10) {
+  .app {
+    --m: var(--u); --pad: 24px; --top: calc((100dvh - var(--board)) / 2);
+    --u: min(100dvh / 10, (100vw - 330px) / 11); --board: calc(8 * var(--u));
+    height: 100dvh; justify-content: stretch; align-content: stretch;
+    grid-template: "head head head" var(--top) "board gap opp" 58px "board gap side" minmax(0, 1fr) "board gap you" 54px / var(--board) var(--m) minmax(0, 1fr);
+    padding: 0 max(var(--m), env(safe-area-inset-right)) var(--top) max(var(--m), env(safe-area-inset-left));
+  }
+  .tray { align-self: start; }
+  .bar { left: 100%; top: 0; bottom: 0; width: 6px; }
+  .app::after { grid-area: 2 / 3 / -1 / -1; }
+  .who, .side { padding-inline: var(--pad); }
+  .side { height: auto; min-height: 0; overflow: hidden auto; }
+  .actions { border-top: 1px solid var(--line); }
+  #history { flex: 1 0 132px; height: 132px; }
+  .moves { min-height: 0; }
+}
+/* tablets on their side and small windows: narrower margins, tighter pane */
+@media (min-width: 640px) and (min-aspect-ratio: 11/10) and (max-width: 1279px) {
+  .app { --m: calc(.75 * var(--u)); --pad: 20px; --u: min(100dvh / 10, (100vw - 310px) / 10.25); }
+  .legend { gap: 2px 9px; font-size: 12px; } .legend li { gap: 4px; }
+}
+@media (min-width: 640px) and (min-aspect-ratio: 11/10) and (max-width: 899px) { .app { --m: calc(.5 * var(--u)); --pad: 16px; --u: min(100dvh / 10, (100vw - 290px) / 9.5); } }
+@media (min-width: 640px) and (min-aspect-ratio: 11/10) and (max-height: 860px) {
+  .app { grid-template-rows: var(--top) 50px minmax(0, 1fr) 44px; }
+  .actions .btn { height: 44px; } .actions .btn.primary { height: 50px; font-size: 17px; }
+  .side > .switch { min-height: 46px; }
+  .card { padding: 9px 0; } #history { gap: 6px; }
+  .eval { gap: 2px 8px; font-size: 13px; } .eval b { flex: 0 0 auto; font-size: 38px; }
+  #lines { margin-top: 5px; gap: 1px; }
+  .mv { min-height: 30px; }
+}
+/* phones on their side: everything but the board is on the pane */
+@media (min-width: 640px) and (min-aspect-ratio: 11/10) and (max-height: 520px) {
+  .app {
+    --m: 16px; --pad: 16px; --top: 14px; --u: min((100dvh - 28px - env(safe-area-inset-bottom)) / 8, 6.5vw);
+    grid-template: "board gap head" 44px "board gap opp" 40px "board gap you" 32px "board gap side" minmax(0, 1fr) / var(--board) calc(.6 * var(--u)) minmax(0, 1fr);
+    padding-top: var(--top); padding-bottom: calc(var(--top) + env(safe-area-inset-bottom));
+  }
+  .head { padding-inline: var(--pad); }
+  .app::after { grid-area: 1 / 3 / -1 / -1; }
+  .side { margin: 0; }
+  #history { flex: none; height: auto; }
+}

@@ -6,6 +6,8 @@ A self-hosted chess board for playing and studying, on every screen you own, wit
 
 ![Chessign on a desktop screen, in the Suprematism skin](docs/desktop-suprematism.png)
 
+![Chessign on a desktop screen, in the Glassmorphism skin](docs/desktop-glassmorphism.png)
+
 On a phone, in the Neumorphism, Swiss, Suprematism and Glassmorphism skins:
 
 ![Chessign on a phone, in four skins](docs/skins.png)

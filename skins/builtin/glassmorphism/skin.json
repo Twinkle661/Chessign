@@ -2,13 +2,15 @@
   "label": "Glassmorphism",
   "order": 4,
   "required": [
-    "backdrop",
+    "ink",
+    "ringLight",
+    "ringDark",
     "glass",
-    "glassEdge",
-    "glassShadow"
+    "edge",
+    "pieceEdge"
   ],
   "default": {
-    "light": "dawn",
-    "dark": "deep"
+    "light": "sun",
+    "dark": "cobalt"
   }
 }

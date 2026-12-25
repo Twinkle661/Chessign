@@ -1,0 +1,30 @@
+{
+  "label": "Cobalt",
+  "scheme": "dark",
+  "colors": {
+    "bg": "#111318",
+    "text": "#F5F6F8",
+    "sub": "#B3B8C2",
+    "accent": "#F5F6F8",
+    "onAccent": "#0C0D10",
+    "boardLight": "#7C8393",
+    "boardDark": "#3B414E",
+    "ringLight": "#7480FA",
+    "ringDark": "#2736E0",
+    "hlLight": "#7C8393",
+    "hlDark": "#3B414E",
+    "coordLight": "#FFFFFF",
+    "coordDark": "#FFFFFF",
+    "pieceWhite": "#FFFFFF",
+    "pieceBlack": "#000000",
+    "pieceEdge": "#FFFFFF",
+    "ink": "#2C3DFF",
+    "glass": "rgba(20,21,28,.46)",
+    "edge": "rgba(255,255,255,.30)",
+    "best": "#1E9E4A",
+    "good": "#86BD62",
+    "inaccuracy": "#DFA000",
+    "mistake": "#EF7A1A",
+    "blunder": "#D8232E"
+  }
+}
