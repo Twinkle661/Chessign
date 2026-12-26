@@ -51,16 +51,6 @@ func Export(dir, url string, sk *skins.Set, web, builtin fs.FS) error {
 		return err
 	}
 
-	sw, err := serviceWorker(os.DirFS(dir), builtin)
-	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(dir, "sw.js"), sw, 0o644); err != nil {
-		return err
-	}
-	if err := os.CopyFS(filepath.Join(dir, "skins"), builtin); err != nil {
-		return err
-	}
 	list, err := json.Marshal(sk.List)
 	if err != nil {
 		return err
@@ -68,5 +58,17 @@ func Export(dir, url string, sk *skins.Set, web, builtin fs.FS) error {
 	if err := os.Mkdir(filepath.Join(dir, "api"), 0o755); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(dir, "api", "skins"), list, 0o644)
+	if err := os.WriteFile(filepath.Join(dir, "api", "skins"), list, 0o644); err != nil {
+		return err
+	}
+
+	// After api/skins, so that the list is kept offline too.
+	sw, err := serviceWorker(os.DirFS(dir), builtin)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "sw.js"), sw, 0o644); err != nil {
+		return err
+	}
+	return os.CopyFS(filepath.Join(dir, "skins"), builtin)
 }

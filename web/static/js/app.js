@@ -7,6 +7,7 @@ import * as G from "./game.js";
 import { setting } from "./local.js";
 import * as profile from "./profile.js";
 import { Records, SLOTS } from "./records.js";
+import { DEMO } from "./server.js";
 import * as skins from "./skins.js";
 
 const records = new Records();
@@ -416,7 +417,7 @@ async function main() {
 
   startEngines();
   analyser.focus(game(), shownPly());
-  navigator.storage?.persist?.();
+  if (!DEMO) navigator.storage?.persist?.();
   registerWorker();
 }
 

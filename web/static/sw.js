@@ -30,7 +30,10 @@ self.addEventListener("message", (e) => { if (e.data === "activate") self.skipWa
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  if (!url.pathname.startsWith(BASE) || /^(api\/|mcp|reauth|healthz|sw\.js|cdn-cgi\/)/.test(url.pathname.slice(BASE.length))) return;
+  if (!url.pathname.startsWith(BASE)) return;
+  const path = url.pathname.slice(BASE.length);
+  // The demo lists its api/skins as a file; a server never lists anything under api/.
+  if (!FILES.includes(path) && /^(api\/|mcp|reauth|healthz|sw\.js|cdn-cgi\/)/.test(path)) return;
   e.respondWith(answer(url.pathname));
 });
 

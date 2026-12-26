@@ -1,4 +1,4 @@
-// The static demo (`chessign export`) has no server: nothing syncs, and everything stays in this browser.
+// The static demo (`chessign export`) has no server: nothing syncs, and games last as long as their tab.
 export const DEMO = "demo" in document.documentElement.dataset;
 
 // Requests to the server. Errors carry a kind: offline, login or error.

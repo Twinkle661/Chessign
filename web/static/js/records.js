@@ -27,6 +27,7 @@ export class Records extends EventTarget {
       Object.assign(this.current, { game: newGame(), autosave: true, boundSlot: SLOTS[0] });
       await this.save("current");
     }
+    if (DEMO) return; // every tab has its own games
     this.channel = new BroadcastChannel("chessign");
     this.channel.onmessage = async () => { await this.reload(); this.emit("change"); };
   }

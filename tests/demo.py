@@ -46,7 +46,7 @@ with sync_playwright() as p:
     page.click("#board [data-sq=e2]"); page.click("#board [data-sq=e4]")
     check("Stockfish answers", wait(lambda: turn() == "Your move" and page.locator("#moves .mv").count() == 2))
     page.click("#status")
-    check("the label explains itself", "Your games stay on this device" in page.inner_text("dialog"))
+    check("the label explains itself", "gone once you close this tab" in page.inner_text("dialog"))
     page.click("dialog .primary")
     for skin in ("Swiss", "Suprematism", "Neumorphism", "Glassmorphism"):
         page.click("#settings"); page.locator("dialog .choice label", has_text=skin).click()
@@ -63,6 +63,12 @@ with sync_playwright() as p:
           and page.evaluate("document.documentElement.style.getPropertyValue('--ink')") == "#FF5A7A")
     page.click("#board [data-sq=d2]"); page.click("#board [data-sq=d3]")
     check("Stockfish answers offline", wait(lambda: page.locator("#moves .mv").count() == 4))
+    check("nothing is stored for good", page.evaluate("indexedDB.databases().then(d => d.length + localStorage.length)") == 0)
+    page.close(); page = ctx.new_page(); page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(URL); page.wait_for_selector("body:not([hidden])")
+    check("a new tab starts afresh, offline too", wait(lambda: turn() == "Your move", 30) and page.locator("#moves .mv").count() == 0
+          and page.evaluate("sessionStorage.getItem('chessign.skin')") is None and page.evaluate("!!document.documentElement.dataset.skin"))
+    check("no errors in the new tab", not [e for e in errors if "ERR_" not in e] or print(errors))
     outside = [a for a in asked if a[0] != "GET" or not a[1].startswith("/Chessign/")]
     check("nothing is asked for outside its folder", not outside or print(outside))
     b.close()

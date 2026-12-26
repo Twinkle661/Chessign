@@ -61,8 +61,8 @@ const slotInfo = (title, r) => el("div", {}, el("b", {}, title), el("span", {}, 
   el("small", {}, [when(r?.game && r.updatedAt), r?.game && r.device].filter(Boolean).join(", ")));
 
 export const demoDialog = () => dialog("This is a demo", (close) => [
-  el("p", {}, "The board, the engine and the analysis all run in your browser. Your games stay on this device, and nobody else sees them."),
-  el("p", {}, "To carry a game from one device to another, host Chessign yourself."),
+  el("p", {}, "The board, the engine and the analysis all run in your browser. Nobody else sees your games. They survive a reload and are gone once you close this tab."),
+  el("p", {}, "To keep your games and carry them between devices, host Chessign yourself."),
   buttons(el("a", { class: "btn", href: "https://github.com/Twinkle661/Chessign", target: "_blank", rel: "noopener" }, "Source code"), button("Play", () => close(), "primary")),
 ]);
 
@@ -193,7 +193,7 @@ export function settingsDialog(records, backup, on) {
             await on.autosave(e.target.checked);
             drawSaves();
           } })),
-        el("p", { class: "note" }, autosave ? `Every move is saved to slot ${boundSlot}.` : `Slots change only when you press Save. The current game always ${DEMO ? "stays in this browser" : "syncs"}.`),
+        el("p", { class: "note" }, autosave ? `Every move is saved to slot ${boundSlot}.` : `Slots change only when you press Save. The current game always ${DEMO ? "lasts until you close this tab" : "syncs"}.`),
         ...SLOTS.map((slot) => {
           const r = records.all[slot], load = button("Load", () => { close(); on.load(slot); });
           load.disabled = !r.game;
