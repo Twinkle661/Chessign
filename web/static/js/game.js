@@ -70,6 +70,12 @@ export function undoCount(g) {
   return n >= last ? last : 0;
 }
 
+// The moves of the round that ends at `ply`: the player's move and the engine's reply, or White's and Black's on a study board.
+export function roundAt(g, ply) {
+  const second = g.opponent.type === "none" ? "b" : g.side === "w" ? "b" : "w";
+  return (ply > 1 && turnAt(ply - 1) === second ? [ply - 1, ply] : [ply]).filter((k) => k > 0);
+}
+
 // Everything two devices can disagree on. Analysis is only a cache.
 export const signature = (g) =>
   g ? JSON.stringify([g.id, g.moves, g.side, g.opponent.type, g.opponent.level, g.result]) : "";

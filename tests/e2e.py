@@ -118,6 +118,12 @@ def run(p):
     # ratings and copy
     a.page.check("#details")
     check("moves get rated at full depth", wait(lambda: a.page.locator("#moves .dot[class*=' ']:not([class='dot '])").count() >= 3, 90))
+    dest = lambda: [u[2:4] for u in a.local("current")["game"]["moves"][-2:]]
+    badges = lambda: a.page.evaluate("[...document.querySelectorAll('#board .badge')].map(b => b.parentElement.dataset.sq)")
+    check("both moves of the round are rated on the board", wait(lambda: sorted(badges()) == sorted(dest()), 90))
+    a.click("#prev")
+    check("looking at your own move shows only that one", badges() == dest()[:1])
+    a.click("#next")
     a.click("#copy")
     check("copy reports success", wait(lambda: a.text("#toast") == "Copied", 5))
     text = a.page.evaluate("navigator.clipboard.readText()")

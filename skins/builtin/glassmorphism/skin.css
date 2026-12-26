@@ -39,6 +39,7 @@ body { font-weight: 500; letter-spacing: -.005em; overflow-x: clip; }
 :root[data-scheme=dark] .piece.white path { stroke: #0C0D10; }
 .rank { top: 5px; left: 5px; } .file { right: 5px; bottom: 5px; }
 .badge { z-index: 2; top: 0; right: 0; }
+.badge.first { right: auto; left: 0; }
 .badge, .dot, .mv, .swatch, .choice span, .avatar { border-radius: 0; }
 .bar { position: absolute; z-index: 1; border-radius: 0; }
 :root[data-scheme=dark] .bar { box-shadow: 0 0 0 1px rgba(255, 255, 255, .4); }

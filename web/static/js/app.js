@@ -304,8 +304,9 @@ function show(ply) {
 function render() {
   const g = game(), n = g.moves.length, ply = shownPly(), study = g.opponent.type === "none";
   const chess = G.replay(g.moves, ply), detailed = $("details").checked;
-  const last = ply ? G.parseUci(g.moves[ply - 1]) : null, rating = detailed && G.rate(g, ply);
-  board.draw({ chess, side: g.side, movable: movable(), last: last && [last.from, last.to], badge: rating && { square: last.to, rating } });
+  const last = ply ? G.parseUci(g.moves[ply - 1]) : null;
+  const badges = (detailed ? G.roundAt(g, ply) : []).map((k) => ({ square: G.parseUci(g.moves[k - 1]).to, rating: G.rate(g, k) })).filter((b) => b.rating);
+  board.draw({ chess, side: g.side, movable: movable(), last: last && [last.from, last.to], badges });
 
   $("opp-name").textContent = study ? "Study board" : "Stockfish";
   $("opp-avatar").hidden = study;
@@ -323,7 +324,9 @@ function render() {
 
   const e = g.analysis[ply], white = G.expected(e);
   $("bar").classList.toggle("flipped", g.side === "b");
-  $("bar").style.setProperty("--white", white + "%"); // skins decide which way the bar runs
+  // Until this position has a value, the bar keeps the one before instead of jumping to the middle.
+  const latest = g.analysis.slice(0, ply + 1).reverse().find(Boolean);
+  $("bar").style.setProperty("--white", G.expected(latest) + "%"); // skins decide which way the bar runs
   $("bar").setAttribute("aria-label", "Evaluation " + G.formatEval(e));
 
   $("prev").disabled = ply === 0;

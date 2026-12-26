@@ -3,7 +3,8 @@ import { DEPTH, isFinal, outcome, replay } from "./game.js";
 
 const SCRIPT = "engine/stockfish-19-lite-single.js";
 const WASM = new URL("engine/stockfish-19-lite-single.wasm", document.baseURI).href;
-const FIRST_DEPTH = 14; // shown while the search goes on to DEPTH
+const QUICK_DEPTH = 8; // shown at once, so the evaluation bar follows the move
+const FIRST_DEPTH = 14; // from here on every depth is shown, up to DEPTH
 const PV_LENGTH = 8;
 
 export class Engine {
@@ -121,7 +122,7 @@ export class Analyser {
     const search = this.engine.search({
       moves, limit: "depth " + DEPTH, multipv: 3,
       onUpdate: ({ depth, lines, last }) => {
-        if (depth < FIRST_DEPTH || depth >= DEPTH || last !== lines.length - 1 || !valid()) return;
+        if ((depth < FIRST_DEPTH && depth !== QUICK_DEPTH) || depth >= DEPTH || last !== lines.length - 1 || !valid()) return;
         this.onResult(game, ply, evaluation(lines, lines[0].pv[0], depth));
       },
     });

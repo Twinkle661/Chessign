@@ -34,7 +34,7 @@ export class Board {
     root.addEventListener("pointerdown", (e) => this.press(e));
   }
 
-  // view: { chess, side, last: [from, to], movable: "w" | "b" | null, badge: { square, rating } }
+  // view: { chess, side, last: [from, to], movable: "w" | "b" | null, badges: [{ square, rating }] in the order played }
   draw(view) {
     if (view.side !== this.side) this.build(view.side);
     if (view.chess.fen() !== this.view?.chess.fen() || view.movable !== this.view?.movable) this.selected = null;
@@ -50,7 +50,9 @@ export class Board {
       n.setAttribute("aria-label", sq + (p ? ` ${p.color === "w" ? "white" : "black"} ${NAMES[p.type]}` : ""));
       n.querySelectorAll(".piece, .badge").forEach((x) => x.remove());
       if (p) n.append(piece(p.type, p.color));
-      if (view.badge?.square === sq) n.append(el("span", { class: "badge " + view.badge.rating.key }, view.badge.rating.icon));
+      // After a recapture both moves of a round end here: the first one's badge goes to the left.
+      view.badges.filter((b) => b.square === sq).forEach(({ rating }, i, all) =>
+        n.append(el("span", { class: `badge ${rating.key}${i < all.length - 1 ? " first" : ""}` }, rating.icon)));
     }
   }
 
